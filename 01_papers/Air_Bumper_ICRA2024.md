@@ -1,4 +1,4 @@
-# Paper 2 – Air Bumper (ICRA 2024) ⭐ PRIMARY PAPER
+# Air Bumper (ICRA 2024) ⭐ PRIMARY PAPER
 
 > ⭐ **Primary paper since 10.11.2026.** Our full plan built on it is in [`../04_proposal/Proposal_AirBumper.md`](../04_proposal/Proposal_AirBumper.md). The "what we take" table at the end of this file was written when it was a secondary paper; the proposal supersedes it.
 

@@ -45,8 +45,8 @@
 | Constraint | Consequence |
 |---|---|
 | 💸 Zero budget | No paid APIs, no rented GPUs |
-| 🤖 ROS 2 + simulation only | Gazebo + Nav2; every component is a ROS 2 node |
-| 🖥️ Laptop: Ubuntu 26.04, RTX 4060 8 GB | Work runs in a ROS 2 Jazzy Docker container (Nav2 was not released for Lyrical at the last check) |
+| 🤖 ROS 2 + simulation only | PX4 SITL + Gazebo Harmonic; every component is a ROS 2 node |
+| 🖥️ Laptop: Ubuntu 26.04, RTX 4060 8 GB | Work runs in a ROS 2 Jazzy Docker container (Jazzy pairs with Gazebo Harmonic and PX4's uXRCE-DDS bridge) |
 | 📏 Small scope | 2 main contributions |
 
 ## ✅ Checklist of our proposal against the guidelines
