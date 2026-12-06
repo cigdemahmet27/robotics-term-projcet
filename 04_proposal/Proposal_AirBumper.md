@@ -111,6 +111,8 @@ We expect the following improvements over [1]: (1) a false-alarm rate set before
 - **RQ3 (Memory):** Does C2 avoid phantom-wall failures with transient obstacles and false alarms, and how many repeat collisions on static glass does it add compared with permanent memory?
 - **RQ4 (System):** Does the full system increase mission success, reduce crashes and shorten time-to-goal compared with the baselines?
 
+Table III lists the configurations; the core compares B1, B2 and Ours. We split the plan into **core** experiments, which we commit to and which answer all four RQs, and **additional** experiments that we run only after the core is complete (Table IV). We will measure detection per collision event using ground truth from the cage contact sensor: TPR, false alarms per hour of collision-free flight (exact Poisson 95% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
+
 **Table III. Baselines and ablations.**
 
 | ID | Detection | Memory | Represents |
@@ -123,8 +125,6 @@ We expect the following improvements over [1]: (1) a false-alarm rate set before
 | Ours | C1 | C2 | Full method |
 
 † additional; all other rows are core.
-
-We split the plan into **core** experiments, which we commit to and which answer all four RQs, and **additional** experiments that we run only after the core is complete (Table IV). Table III lists the configurations; the core compares B1, B2 and Ours. We will measure detection per collision event using ground truth from the cage contact sensor: TPR, false alarms per hour of collision-free flight (exact Poisson 95% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
 
 Memory metrics are phantom volume (m³ of marked cost with no real obstacle, integrated over time), repeated collisions within 0.5 m of an earlier collision, and blocked-goal events. System metrics are mission success, crashes (attitude > 60° or uncommanded altitude loss), collisions per run, time-to-goal and node run time (< 5 ms per cycle).
 

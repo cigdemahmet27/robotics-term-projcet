@@ -41,6 +41,7 @@ Our primary reference is R.~Wang \emph{et al.}, ``Air Bumper: A Collision Detect
 
 The paper demonstrates recovery from glass doors in Gazebo and from glass and stick impacts on a real MAV. Across 10 real trials, detection takes approximately 0.18\,s and recovery takes less than 1\,s.
 
+
 We chose Air Bumper because it combines collision detection, reaction and mapping in a standard LiDAR stack, using only the IMU for collision sensing, and treats failure as a sensor. It is open source~\cite{airbumpercode} and validated in simulation and on hardware.
 
 Since its preprint in July 2023, follow-up work has cited Air Bumper, including whisker-based tactile navigation in \emph{Nature Communications}~\cite{whisker} and a survey of LiDAR-based aerial vehicles in \emph{IEEE/ASME T-Mech}~\cite{lidarsurvey}. Semantic Scholar lists 7 citing papers in Nov.~2026. Related work~\cite{gp} predicts planner failures from LiDAR geometry before they occur, while~\cite{ifar} adapts edge costs online using contact feedback. Both assume that LiDAR detects every obstacle, an assumption that fails with glass.
@@ -70,6 +71,7 @@ Moving / transient & Joint/trajectory-driven panels and poles, doors opening at 
 \bottomrule
 \end{tabularx}
 \end{table}
+
 
 No public benchmark contains invisible and transient obstacles for MAVs, so we will generate the scenario suite procedurally with fixed seeds, including a recreation of the paper's layout.
 \begin{itemize}
@@ -154,7 +156,7 @@ RQ3 (Memory): Does C2 avoid phantom-wall failures with transient obstacles and f
 
 RQ4 (System): Does the full system increase mission success, reduce crashes and shorten time-to-goal compared with the baselines?
 
-\begin{table}[t]
+\begin{table}[!b]
 \caption{Baselines and ablations.}
 \label{tab:base}
 \footnotesize
@@ -173,7 +175,7 @@ Ours & C1 & C2 & Full method\\
 \end{tabularx}
 \end{table}
 
-We split the plan into \emph{core} experiments, which we commit to and which answer all four RQs, and \emph{additional} experiments that we run only after the core is complete (Table~\ref{tab:exp}). Table~\ref{tab:base} lists the configurations; the core compares B1, B2 and Ours. We will measure detection per collision event using ground truth from the cage contact sensor: TPR, false alarms per hour of collision-free flight (exact Poisson 95\% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
+Table~\ref{tab:base} lists the configurations; the core compares B1, B2 and Ours. We split the plan into \emph{core} experiments, which we commit to and which answer all four RQs, and \emph{additional} experiments that we run only after the core is complete (Table~\ref{tab:exp}). We will measure detection per collision event using ground truth from the cage contact sensor: TPR, false alarms per hour of collision-free flight (exact Poisson 95\% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
 
 Memory metrics are phantom volume (m$^3$ of marked cost with no real obstacle, integrated over time), repeated collisions within 0.5\,m of an earlier collision, and blocked-goal events. System metrics are mission success, crashes (attitude $>60^\circ$ or uncommanded altitude loss), collisions per run, time-to-goal and node run time ($<$5\,ms per cycle).
 
