@@ -2,16 +2,18 @@
 
 > Use this file to check what is done and what is left. The finished text is in [`Proposal_AirBumper.md`](Proposal_AirBumper.md). The source of every rule here is [`../00_course/Project Proposal Guidelines.pdf`](../00_course/Project%20Proposal%20Guidelines.pdf). If they disagree, the PDF wins.
 
-## 0a. 🔁 Round 2 (revision after the TA feedback, 07.12.2026)
+## 0a. 🔁 Round 2 (revision after the TA feedback, 06.12.2026)
 
 The feedback is in [`TA_Feedback_Round1.md`](TA_Feedback_Round1.md).
 
-- [x] **Scope split:** Table IV now has a *Core* (E1–E5) and an *Additional* (A1–A4) block; Table III marks B0/B3/B4 as additional. Core data reduced (≈2 h calibration, ≈10 h false-alarm test, ≈500 collisions, ≈20 h simulated flight in total). Targets {5, 20}/h are core; 1/h moved to A1
+- [x] **Scope split:** Table IV now has a *Core* (E1–E6) and an *Additional* (A1–A3) block; Table III marks B0/B3/B4 as additional. Core data reduced (≈2 h calibration, ≈10 h false-alarm test, ≈500 collisions, ≈20 h simulated flight in total). Targets {5, 20}/h are core; 1/h moved to A1
 - [x] **Tables I–V cited** with `\ref` in Sections II, III, V and VI
-- [x] **Gentle contacts:** C1 now has an impact channel (0.1 s) and a stall channel (0.5 s, velocity deficit + tracking-error growth), each calibrated at α/2. New core experiment E2 (low-speed sweep 0.1–1.0 m/s, set S4). C2 speed limit is now v_safe, chosen from E2, with a fallback (unconfirmed marks stay lethal)
+- [x] **Gentle contacts:** C1 now has an impact channel (0.1 s) and a stall channel (0.5 s, velocity deficit + tracking-error growth), each calibrated at α/2. New core experiment E2 (low-speed sweep 0.1–1.0 m/s, set S4). C2 speed limit is now v_safe = the lowest speed C1 detects reliably in E2, with a fallback (invisible marks lethal at the first hit)
 - [x] Alarm events defined (decision every 0.1 s, 0.5 s lockout), which fixes the sliding vs. non-overlapping window mismatch
 - [x] Timeline replaced with the remaining weeks (7–29 Dec); fallback B1 + C1 + E1–E3
-- [x] PDF rebuilt: **4 pages in total, references included** ✅
+- [x] Merged with Cumali's draft (corrected v_safe rule, class-specific fallback, no relaxed threshold, training range, third question); comparison in [`alternatives/README.md`](alternatives/README.md)
+- [x] PDF rebuilt: **body 4 pages, references on page 5** ✅ (limit: 4 + 1)
+- [ ] ⚠️ Egemen reviews the merged version
 - [ ] Everyone reads the revised PDF before the round-2 submission
 - [ ] One member submits round 2 (date TBA)
 

@@ -11,7 +11,7 @@
 |---|---|
 | **10.11.2026** | ⚠️ Round-1 proposal deadline (missing it = VF grade) |
 | 06.12.2026 | ✅ TA feedback on round 1 received → [`04_proposal/TA_Feedback_Round1.md`](04_proposal/TA_Feedback_Round1.md) |
-| 07.12.2026 | ✅ Round-2 revision written (core/additional split, Tables I–V cited, low-speed detection); team review pending |
+| 06.12.2026 | ✅ Round-2 revision written (core/additional split, Tables I–V cited, low-speed detection); merged with Cumali's draft; Egemen's review pending |
 | TBA | Round-2 (revised) proposal submission |
 | **30.12.2026** | Project presentation |
 
@@ -48,7 +48,8 @@ Term_projcet/
     ├── 00_Template_and_Checklist.md  ← ⭐ homework analysis + section template + to-do list
     ├── Proposal_AirBumper.md         ← ⭐ the proposal text (Markdown copy)
     ├── Proposal_AirBumper.pdf        ← ⭐ the submitted PDF
-    ├── TA_Feedback_Round1.md         ← ⚠️ TA feedback to address in round 2
+    ├── TA_Feedback_Round1.md         ← TA feedback + what we changed
+    ├── alternatives/                 ← earlier round-2 drafts (ours v1, Cumali's) + comparison
     └── latex/                        ← LaTeX source of the PDF
 ```
 
