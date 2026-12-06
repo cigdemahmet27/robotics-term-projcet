@@ -11,7 +11,8 @@
 |---|---|
 | **10.11.2026** | ⚠️ Round-1 proposal deadline (missing it = VF grade) |
 | 06.12.2026 | ✅ TA feedback on round 1 received → [`04_proposal/TA_Feedback_Round1.md`](04_proposal/TA_Feedback_Round1.md) |
-| TBA | Round-2 (revised) proposal |
+| 07.12.2026 | ✅ Round-2 revision written (core/additional split, Tables I–V cited, low-speed detection); team review pending |
+| TBA | Round-2 (revised) proposal submission |
 | **30.12.2026** | Project presentation |
 
 ---
