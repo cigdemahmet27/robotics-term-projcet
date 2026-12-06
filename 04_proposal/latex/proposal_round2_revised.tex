@@ -1,0 +1,253 @@
+\documentclass[conference,10pt]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{placeins}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{3pt}
+
+\begin{document}
+
+\title{Calibrated collision detection and selective memory for aerial robots among invisible obstacles}
+
+\author{\IEEEauthorblockN{Egemen Çevik (150220012), Cumali Sarı (150230038), Ahmet Enes Çiğdem (150220079)}
+\IEEEauthorblockA{YZV406E Robotics: Term Project Proposal (Round 2, revised), Istanbul Technical University, 06.12.2026}}
+
+\maketitle
+
+%==================================================================
+\section{Problem description and primary reference paper}
+
+Autonomous micro aerial vehicles (MAVs) rely on 3D LiDAR to map indoor spaces, but two common cases leave blind spots. Glass walls, doors, windows, transparent curtains and thin wires let laser beams pass through, so the occupancy map marks them as free space and the planner steers the MAV straight into them. Obstacles can also enter from above or below the LiDAR's vertical field of view without appearing in any scan. Because perception misses these contacts, the MAV has to detect the hit, recover before crashing, and record the obstacle so it does not strike the same spot again.
+
+Keeping those collision marks permanently causes a second failure mode. When a person steps aside, a box is moved, or a glass door opens, a permanent mark leaves a phantom wall that can block the only route to the goal. False detections lock in the same way. Under the suggested topic Robot Failure Detection and Recovery, we want to detect MAV collisions at a preset false-alarm rate and forget marks selectively, keeping static invisible obstacles while clearing transient objects and false alarms.
+
+Our primary reference is R.~Wang \emph{et al.}, ``Air Bumper: A Collision Detection and Reaction Framework for Autonomous MAV Navigation,'' \emph{IEEE ICRA 2024}, pp.~15735--15741~\cite{airbumper}, an original research paper published in 2024 at an approved conference. Air Bumper flies a caged MAV equipped with a 3D LiDAR and uses the IMU as its only collision sensor. It flags a collision whenever a body-axis acceleration exceeds a fixed threshold ($a^*=20$\,m/s$^2$, sliding window $N=10$), estimates the impact direction and contact point on a spherical cage, and sends an immediate recovery setpoint away from the hit blended with the Euclidean distance transform (EDT) gradient of known obstacles. The contact patch is written into the volumetric map as a ``collision sensor'' mark that LiDAR scans never clear. In Gazebo glass-door tests and 10 hardware trials with glass and stick impacts, detection takes about 0.18\,s and recovery finishes under 1\,s.
+
+Air Bumper fits our focus because it integrates IMU-only detection, reaction, and mapping into a standard LiDAR stack and treats contact as a virtual sensor. Its code is open source~\cite{airbumpercode}, and follow-up work since the July 2023 preprint includes whisker-based tactile flight in \emph{Nature Communications}~\cite{whisker} and a LiDAR-MAV survey in \emph{IEEE/ASME T-Mech}~\cite{lidarsurvey} (7 citing papers on Semantic Scholar in Nov.~2026). Other recent work predicts planner failures from LiDAR geometry~\cite{gp} or adapts edge costs from contact feedback~\cite{ifar}, but both assume LiDAR sees every obstacle, which breaks on glass.
+
+Indoor MAVs operating in warehouses, offices, and disaster sites encounter glass partitions alongside people and moving equipment, where false reactions disrupt flight and phantom walls cut off paths. We keep Air Bumper's caged platform and overall pipeline and focus on how collisions are declared and how long contact marks persist.
+
+%==================================================================
+\section{Environment, benchmark, and dataset}
+
+We build our simulation stack in ROS~2 Jazzy, PX4 SITL, and Gazebo Harmonic (Table~\ref{tab:env}), matching the simulator and autopilot family of~\cite{airbumper} while keeping every tool free and reproducible across laptops.
+
+\begin{table}[t]
+\caption{Software and simulation environment (all free).}
+\label{tab:env}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{1.6cm}YY@{}}
+\toprule
+\textbf{Component} & \textbf{Choice} & \textbf{Justification}\\
+\midrule
+Middleware & ROS~2 Jazzy~\cite{ros2} in Docker & Free LTS release; identical setup on every laptop\\
+Autopilot & PX4 SITL~\cite{px4} via uXRCE-DDS (\texttt{px4\_msgs}), offboard position/velocity setpoints & Same autopilot as~\cite{airbumper}; reaction setpoints go straight to the low-level controller\\
+Simulator & Gazebo Harmonic~\cite{gazebo} (PX4 \texttt{gz} integration), headless batch runs & Same simulator family as~\cite{airbumper}; free ground truth and wind gusts via \emph{WindEffects}\\
+Vehicle & PX4 x500 quadrotor with spherical collision cage ($l=0.25$\,m), Mid-360-like 3D LiDAR (360$^\circ\times$59$^\circ$), IMU (250\,Hz, noise + bias), cage contact sensor & Matches the paper's caged MAV; the contact sensor supplies ground-truth labels only and never feeds the detector\\
+Map \& planner & Local voxel occupancy map (0.1\,m) with EDT~\cite{edt}, A$^*$ path search, velocity-limited setpoint follower & Lightweight Python replacement for the paper's GPU mapper and GTO-MPC, supporting per-voxel cost and speed limits\\
+Invisible obstacles & Models with collision geometry but no visual geometry & GPU LiDAR renders visuals only, so beams pass through while physics registers contact, matching~\cite{airbumper}\\
+Moving / transient & Joint/trajectory-driven panels and poles, doors opening on a timer, objects removed after contact, a stick hitting outside the LiDAR FOV & Tests forgetting of cleared obstacles and reproduces the paper's stick test\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Because no public MAV benchmark includes invisible and transient obstacles, we will generate four scenario sets procedurally with fixed seeds, including a recreation of Air Bumper's three-door layout:
+\begin{itemize}
+\item S1: Static glass (30 worlds). Rooms and corridors with 1--4 glass walls, glass doors (including the three-door setup of~\cite{airbumper}), and windows at random poses. Tests detection and retention of static invisible obstacles.
+\item S2: Transient (20 worlds). A glass door opens 15--45\,s after the first contact; a visible panel on the shortest route is removed after contact; a pole strikes the cage from above or below the LiDAR FOV. Tests phantom-wall failures in 90\,s episodes.
+\item S3: False-alarm stress (20 worlds). Collision-free flights with wind gusts (WindEffects), aggressive stop-and-go braking, sharp turns, flight at $v_{\max}$, and doubled IMU noise. Measures false alarms per hour.
+\item S4: Low-speed glass contacts. Scripted approaches to glass panels at five impact speeds and three incidence angles for E2, with 10 training, 10 calibration, and 20 test contacts per speed and angle (600 contacts total) on separate worlds.
+\end{itemize}
+Because our detector fits only two to three features per channel, we split S1--S3 by world into 30/20/50\% train/calibration/test subsets (giving 15, 10, and 10 test worlds in S1--S3 for statistical power, and 6, 4, and 4 calibration worlds) and fly at $v_{\max}\in\{0.5,1.0\}$\,m/s. In S4, the calibration split selects $v_{\text{safe}}$ and the test split measures TPR. Core experiments use roughly 2\,h of collision-free calibration flight (Sec.~\ref{sec:method}), a separate 10\,h collision-free test set, and about 900 labeled collisions (600 in S4). Larger world sets, $v_{\max}=1.5$\,m/s, and a $\ge$50\,h test set are additional (Sec.~\ref{sec:eval}).
+
+%==================================================================
+\section{Challenges and limitations}
+
+Six limitations in Air Bumper~\cite{airbumper} motivate our design (Table~\ref{tab:lim}). Together, they point to three open problems: replacing a hand-tuned threshold with a detector that holds a preset false-alarm rate, keeping that detector sensitive to slow contacts that produce no acceleration spike, and retaining static glass marks without letting transient obstacles or false alarms permanently block paths.
+
+\begin{table}[t]
+\caption{Limitations of Air Bumper~\cite{airbumper}.}
+\label{tab:lim}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{0.45cm}L{2.55cm}Y@{}}
+\toprule
+\# & \textbf{Limitation (evidence)} & \textbf{Why it matters}\\
+\midrule
+L1 & Fixed, hand-tuned threshold on raw acceleration, $a^*=20$\,m/s$^2$ (Sec.~IV-A, ``experimentally determined''); no false-alarm or miss rates reported & Gusts and sharp maneuvers trigger false spikes, while slow contacts stay below $a^*$. The false-alarm rate shifts with platform, speed, and wind. Slowing near marks (C2) is unsafe unless the detector still catches gentle hits\\
+L2 & Per-axis test $|a_x|>a^*$ or $|a_y|>a^*$ (Sec.~IV-A) & A diagonal hit splits acceleration across axes: 25\,m/s$^2$ at 45$^\circ$ gives 17.7\,m/s$^2$ per axis and goes undetected\\
+L3 & Direction from raw acceleration, $\mathbf{a}_c=-\mathbf{a}$ (Eqs.~1--4) & Commanded braking or turning biases the estimated direction, recovery setpoint, and mapped patch\\
+L4 & Permanent, top-priority marks: ``the robot remembers all obstacles it ever collides with'' (Sec.~V-C) & Keeps static glass in the map, but leaves phantom walls after people move, objects vanish, or doors open, and freezes false alarms from L1\\
+L5 & LiDAR evidence at contact is ignored & LiDAR returns separate visible obstacles, which are already mapped and may move, from invisible ones needing collision memory\\
+L6 & Small, qualitative evaluation: 1 simulated world, 10 real trials & Reports no TPR, false alarms/hour, latency, direction error, baselines, or statistical tests\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%==================================================================
+\section{Proposed method and contributions}
+\label{sec:method}
+
+We first port Air Bumper to ROS~2 and PX4 SITL as baseline B1, separate from our contributions C1 and C2. It implements the per-axis detector ($a^*$, $N$), spherical contact model $\mathbf{c}_c=\hat{\mathbf{C}}l$, recovery setpoint $\mathbf{p}_r=(w\,\mathbf{G}/\|\mathbf{G}\|-(1-w)\hat{\mathbf{C}})R_d$ with $R_d=2l$ sent directly as a PX4 offboard setpoint, and permanent lethal collision voxels.
+
+\subsection{C1: Model-aware, calibrated collision detection (L1--L3)}
+(a) Residual signal. We compute the acceleration residual
+\begin{equation}
+\label{eq:res}
+\mathbf{r}(t)=\mathbf{a}^{\text{IMU}}(t)-\hat{\mathbf{a}}(t),
+\end{equation}
+where $\hat{\mathbf{a}}$ is the specific force predicted from the MAV's commands. We pass commanded velocity and acceleration setpoints through a closed-loop PX4 response model fitted on collision-free flights, subtract world gravity from the predicted linear acceleration, and rotate into the body frame to get $\hat{\mathbf{a}}$. Subtracting commanded motion removes braking and turning acceleration (L1, L3). Model-based residuals are standard on manipulators~\cite{haddadin}; we adapt them to IMU-based MAV detection.
+
+(b) Two detection channels. Gentle contacts produce no sharp acceleration spike (L1), so C1 pairs an \emph{impact} channel with a \emph{stall} channel. Over a $W=0.1$\,s window, the impact channel computes the peak 3D residual norm $\|\mathbf{r}\|$ (fixing the per-axis blind spot in L2), peak jerk, and angular-rate residual. Over a $W_s=0.5$\,s window, the stall channel tracks the deficit between commanded and measured velocity along the commanded heading and the growth in position-tracking error. When an invisible obstacle blocks the MAV, the follower keeps advancing the setpoint into it, so velocity stalls while tracking error grows; Air Bumper notes this effect to motivate recovery~\cite[Sec.~V-A]{airbumper}, and we turn it into a detector signal. The 0.5\,s window adds modest latency (still under 1\,s) in exchange for sensitivity at low speed, where impact energy is small. A logistic regression maps each channel's features to $s\in[0,1]$, trained on contacts from S1, S2, and S4 training worlds (0.1--1.0\,m/s). Every speed uses the same calibrated threshold, so better recall on slow contacts has to come from the features. We also evaluate $s=\|\mathbf{r}\|$, impact-only, and stall-only offline in E1 and E2.
+
+(c) Calibrated threshold. Both channels output a decision every $\Delta=0.1$\,s. On $n$ collision-free decisions from the calibration worlds, split conformal calibration~\cite{vovk,angelopoulos} sets each channel's threshold to
+\begin{equation}
+\label{eq:conf}
+\hat\tau = s_{(\lceil (n+1)(1-\alpha/2)\rceil)},
+\end{equation}
+the $\lceil (n+1)(1-\alpha/2)\rceil$-th smallest score. Under exchangeability, each channel triggers on a new collision-free decision with probability at most $\alpha/2$, so by the union bound and linearity of expectation the expected false-trigger rate is at most $\alpha\cdot3600/\Delta$ per hour even with overlapping windows. Defining an alarm event as the first trigger followed by a 0.5\,s lockout lowers the event rate further. Our core targets are 5 and 20 false alarms/h: at 5/h, $\alpha\approx1.4\cdot10^{-4}$ and $n\ge2/\alpha\approx14{,}400$ decisions (0.4\,h). We collect 2\,h in the S3 calibration worlds so gusts and maneuvers calibrate both the impact and stall thresholds. Because temporal correlation breaks exact exchangeability and gusts can cluster events, we verify empirical rates on the 10\,h test set with both exact Poisson and episode-level bootstrap 95\% intervals ($\approx$50 expected events at 5/h).
+
+(d) Residual-based estimation. On an impact trigger, we compute the contact direction $\hat{\mathbf{C}}$ from peak $-\mathbf{r}$ in Eq.~\eqref{eq:res} over $W$ instead of raw $-\mathbf{a}$, using spherical angles as in~\cite{airbumper} to remove commanded-motion bias (L3). On a stall-only trigger, where no acceleration spike occurs, we compute $\hat{\mathbf{C}}$ from the window-averaged $-\mathbf{r}$ over $W_s$ (with velocity deficit $\mathbf{v}_{\text{cmd}}-\mathbf{v}_{\text{meas}}$ as tie-breaker when $\|\bar{\mathbf{r}}\|$ is small).
+
+\subsection{C2: Evidence-aware collision memory with forgetting (L4, L5)}
+(a) LiDAR evidence. On each trigger, we inspect LiDAR returns inside a $\pm10^\circ$ cone around $\hat{\mathbf{C}}$ and assign one of three classes: \emph{visible} if a return lies within contact distance $+0.15$\,m (already mapped and possibly moving), \emph{invisible} if beams pass beyond the contact point (glass), or \emph{unseen} if the direction falls outside the vertical FOV (stick hit).
+
+(b) Decaying belief. Mark $k$ stores its contact patch, hit count $h_k$, and last-hit time $t_k$. Its belief decays exponentially,
+\begin{equation}
+\label{eq:decay}
+b_k(t)=\exp\!\big(-(t-t_k)/\tau_{\text{class}}\big),
+\end{equation}
+initialized at $\tau_{\text{invisible}}=120$\,s, $\tau_{\text{unseen}}=60$\,s, and $\tau_{\text{visible}}=10$\,s. Visible marks fade quickly once LiDAR updates the map, while invisible marks stay high across a detour yet still decay inside 90\,s transient episodes. We tune all three time constants on calibration worlds and test sensitivity in A3. A new hit within 0.3\,m merges into the mark, increments $h_k$, and resets $t_k$; once $b_k(t)<b_{\min}$ ($0.05$), the mark is pruned and $h_k$ resets.
+
+(c) Graded costs and speed limits. A mark adds voxel cost $c=c_{\max}b_k(t)$ from Eq.~\eqref{eq:decay}. Only confirmed invisible marks with both $h_k\ge2$ and $b_k(t)\ge b_{\text{lethal}}$ ($0.5$) are lethal, so a single hit cannot cut off the goal, visible/unseen marks stay passable, and even a twice-hit glass door clears after it opens and decays. Near decayed or unconfirmed marks, the follower sets its target cruise speed to $v_{\text{safe}}$, so a revisit makes only a gentle contact. Because C1 must still catch contacts at $v_{\text{safe}}$ (L1), we do not pick it in advance: we set $v_{\text{safe}}$ to the lowest tested speed where C1 achieves TPR $\ge0.95$ within 1\,s at 5 false alarms/h on the E2 calibration split (at least 29 of 30 contacts; we expect $\approx0.3$\,m/s). Holding the cruise target at $v_{\text{safe}}$ avoids drifting into slower untested speeds while crossing a mark. Because a 1.0\,m/s cap equals normal cruise, if no speed up to 0.5\,m/s meets the rule, we drop the speed limit and make invisible marks lethal on the first hit ($h_k\ge1$, while still decaying at $\tau_{\text{invisible}}$); unseen and visible marks keep decaying as before, and E4 measures the fallback's cost.
+
+All components run as Python (\texttt{rclpy}) nodes: \texttt{imu\_residual}, \texttt{collision\_detector}, \texttt{reaction}, \texttt{collision\_memory}, and \texttt{voxel\_planner}. Memory modifies only voxel costs and speed limits, so it plugs into any voxel planner.
+
+Compared with~\cite{airbumper}, we expect: (1)~a preset false-alarm rate verified on test worlds under wind and sharp maneuvers; (2)~detection of diagonal and slow contacts down to $v_{\text{safe}}$ measured in E2; (3)~lower direction error and safer recovery setpoints; and (4)~fewer phantom-wall failures on transient obstacles and false alarms, traded against a small, measured number of repeat hits on static glass tested in RQ3.
+
+%==================================================================
+\section{Research questions and evaluation plan}
+\label{sec:eval}
+
+RQ1 (Detection): Does C1 reach higher TPR than Air Bumper's per-axis threshold at matched false-alarm rates across speeds and wind, down to what impact speed does it detect contacts reliably, and does the calibrated rate hold on test worlds?
+
+RQ2 (Estimation): How much does residual-based estimation cut direction error and improve recovery-setpoint clearance and post-recovery obstacle distance?
+
+RQ3 (Memory): Does C2 prevent phantom-wall failures from transient obstacles and false alarms, and how many repeat collisions on static glass does it add over permanent memory?
+
+RQ4 (System): Does the full system improve mission success, crash rate, and time-to-goal over Air Bumper?
+
+\begin{table}[!b]
+\caption{Baselines and ablations.}
+\label{tab:base}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{0.75cm}YL{1.55cm}L{1.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Detection} & \textbf{Memory} & \textbf{Role}\\
+\midrule
+B0 & none (LiDAR-only navigation) & none & Standard stack (crashes as in~\cite{airbumper} Fig.~4b)$^\dagger$\\
+B1 & Air Bumper~\cite{airbumper}: $a^*=20$\,m/s$^2$ and $a^*$ re-tuned on calibration worlds & permanent, lethal & Primary paper\\
+B2 & Oracle (cage contact sensor) & permanent & Isolates memory effect\\
+B3 & C1 & permanent & C1 alone$^\dagger$\\
+B4 & Air Bumper & C2 & C2 alone$^\dagger$\\
+Ours & C1 & C2 & Full method\\
+\bottomrule
+\multicolumn{4}{@{}l}{$^\dagger$ additional; all other rows are core.}
+\end{tabularx}
+\end{table}
+
+The core evaluation compares B1, B2, and Ours (Table~\ref{tab:base}) across six core experiments (three offline analyses and three closed-loop suites) that answer RQ1--RQ4; additional experiments A1--A3 run only after the core finishes (Table~\ref{tab:exp}). Detection metrics per ground-truth contact event are TPR (exact binomial 95\% intervals), false alarms per hour (exact Poisson and bootstrap 95\% intervals), empirical versus target rate, detection latency, and ROC-AUC. Estimation metrics are direction error (deg), planned recovery-setpoint clearance (m, offline in E6), and closed-loop post-recovery distance to the obstacle (m, in E5). Memory metrics are phantom volume (m$^3$ of marked cost without a real obstacle, integrated over time), repeat collisions within 0.5\,m, and blocked-goal events. System metrics are mission success, crashes (attitude $>60^\circ$ or uncommanded altitude drop), collisions per run, time-to-goal, and node runtime ($<$5\,ms per cycle).
+
+\begin{table}[t]
+\caption{Planned experiments: core (offline analyses + closed-loop) and additional.}
+\label{tab:exp}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{0.5cm}YL{1.55cm}L{0.8cm}@{}}
+\toprule
+\# & \textbf{Experiment} & \textbf{Data} & \textbf{RQ}\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Core (offline analyses on shared logs)}}\\
+E1 & Detection \& channel ablation: ROC, TPR at matched FA rate; B1 vs.\ C1, $\|\mathbf{r}\|$, impact-only, stall-only & S1--S3 test logs & RQ1\\
+E3 & Calibration validity: target $\{5,20\}$/h vs.\ measured & 10\,h S3 test & RQ1\\
+E6 & Estimation (no extra flights): raw vs.\ residual direction error and planned setpoint clearance & E1 logs & RQ2\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Core (closed-loop simulation runs)}}\\
+E2 & Low-speed sweep: $\{0.1,0.2,0.3,0.5,1.0\}$\,m/s $\times$ $\{0^\circ,30^\circ,45^\circ\}$ $\times$ 20 repeats (300 test contacts); B1 vs.\ C1 \& ablations at 5, 20/h; sets $v_{\text{safe}}$ on 150 cal contacts & S4 & RQ1, RQ3\\
+E4 & Memory (oracle detector): B2 vs.\ C2, 3 seeds & S1, S2 test & RQ3\\
+E5 & Full system: B1 (re-tuned) vs.\ Ours at 1.0\,m/s, 3 seeds (incl.\ post-recovery distance) & S1--S3 test & RQ4, RQ2\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Additional (after core finishes)}}\\
+A1 & Target 1/h on a $\ge$50\,h test set; unseen gusts and maneuvers & S3 & RQ1\\
+A2 & Full grid B0--B4 vs.\ Ours $\times$ 3 speeds, default B1 ($a^*=20$), more worlds & S1--S3 test & RQ4\\
+A3 & Sensitivity: $\tau$, $b_{\text{lethal}}$, $v_{\text{safe}}$, LiDAR cone, $W$, decay-only memory & Cal worlds & RQ3, RQ4\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Core runs require roughly 26\,h of simulated flight: 13\,h collision-free in S3 (1\,h train, 2\,h calibration, 10\,h test), 1\,h for 600 S4 contacts, 5\,h of S1/S2 logs for training and E1, and 7\,h for closed-loop E4 and E5 (150 episodes in E4 on 25 test worlds plus 210 episodes in E5 on 35 test worlds, 2 configurations, 3 seeds; 60\,s in S1/S3 and 90\,s in S2). E1, E3, and E6 reuse these logs offline. With three parallel containers, this takes one to two nights depending on Gazebo's real-time factor under GPU LiDAR.
+
+Worlds are the unit of statistical analysis. We run pooled McNemar tests (success/failure) and Wilcoxon signed-rank tests (continuous metrics) across the 35 test worlds with Holm correction, and report per-suite metrics with 95\% bootstrap confidence intervals. Every hyperparameter, including B1's re-tuned $a^*$, is selected strictly on calibration worlds.
+
+Simulated contacts and IMU readings are idealized, so we inject noise and bias and report results by noise level. Temporal correlation makes the conformal bound~\eqref{eq:conf} approximate, so we verify empirical rates directly. Sim-to-real transfer is outside our scope.
+
+Before data collection, we will verify two simulator assumptions: that collision-only models are invisible to Gazebo's \texttt{gpu\_lidar} and that the caged x500 survives impacts in SITL without flipping. If the first fails, we add a LiDAR visibility mask; if the second fails, we tune contact stiffness and lower $v_{\max}$.
+
+%==================================================================
+\section{Team roles and individual contributions}
+
+Each member owns a separate module (Table~\ref{tab:team}), writes and presents their part, and logs work via per-member git history and a weekly \texttt{CONTRIBUTIONS.md}.
+
+\begin{table}[!ht]
+\caption{Team roles.}
+\label{tab:team}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{1.35cm}L{1.6cm}Y@{}}
+\toprule
+\textbf{Member} & \textbf{Role} & \textbf{Responsibilities and deliverables}\\
+\midrule
+Egemen Çevik & Simulation, scenarios and experiments & Docker/ROS~2/PX4 SITL/Gazebo setup; caged x500 with LiDAR, IMU, contact sensor; invisible-obstacle models; S1--S4 generators; voxel map and planner; episode runner, ground-truth labels; S4 trials for E2; batch runs of E5, A2\\
+Cumali Sarı & Detection and estimation (C1) & Air Bumper detector for B1; controller-response model, residual node, impact and stall channels, conformal calibration, residual-based direction; E1--E3, E6, A1; statistics\\
+Ahmet Enes Çiğdem & Reaction and memory (C2) & Air Bumper recovery control and permanent memory for B1; collision-memory node, LiDAR evidence check, graded costs, $v_{\text{safe}}$ speed limits; B3/B4 configs; E4, A3; figures\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Timeline (core only): 7--13 Dec, Docker/PX4 SITL/ROS~2 setup, simulator checks, caged x500, S1 and S4 generators, voxel planner, and B1; 14--20 Dec, S2 and S3 generators, data collection, response model, C1, and E1--E3; 21--27 Dec, C2 using $v_{\text{safe}}$ from E2 (C1 and C2 owners sign off on E2 first), E4--E6, and statistical tests; 28--29 Dec, slides; 30 Dec, presentation. Additional experiments start only after the core finishes. If the schedule slips, the minimum deliverable is B1 + C1 + E1--E3.
+
+%==================================================================
+\FloatBarrier
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{airbumper} R.~Wang, Z.~Guo, Y.~Chen, X.~Wang, and B.~M. Chen, ``Air Bumper: A collision detection and reaction framework for autonomous MAV navigation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2024, pp. 15735--15741, doi: 10.1109/ICRA57147.2024.10611410.
+\bibitem{airbumpercode} R.~Wang \emph{et al.}, ``Air Bumper,'' GitHub repository, 2024. [Online]. Available: \url{https://github.com/ryrobotics/air_bumper}
+\bibitem{whisker} C.~Ye, G.~de~Croon, and S.~Hamaza, ``Whisker-based tactile flight for tiny drones,'' \emph{Nature Communications}, 2025 (arXiv:2510.03119).
+\bibitem{lidarsurvey} Y.~Ren, Y.~Cai, H.~Li, N.~Chen, F.~Zhu, L.~Yin, F.~Kong, R.~Li, and F.~Zhang, ``A survey on LiDAR-based autonomous aerial vehicles,'' \emph{IEEE/ASME Trans. Mechatronics}, 2025, doi: 10.1109/TMECH.2025.3599633.
+\bibitem{gp} N.~Mohammad, J.~Higgins, and N.~Bezzo, ``A GP-based robust motion planning framework for agile autonomous robot navigation and recovery in unknown environments,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2024, pp. 2418--2424, doi: 10.1109/ICRA57147.2024.10610382.
+\bibitem{ifar} B.~He, G.~Chen, W.~Wang, J.~Zhang, C.~Fermüller, and Y.~Aloimonos, ``Interactive-FAR: Interactive, fast and adaptable routing for navigation among movable obstacles in complex unknown environments,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2024, pp. 5402--5409, doi: 10.1109/IROS58592.2024.10802169.
+\bibitem{ros2} S.~Macenski, T.~Foote, B.~Gerkey, C.~Lalancette, and W.~Woodall, ``Robot Operating System 2: Design, architecture, and uses in the wild,'' \emph{Science Robotics}, vol.~7, no.~66, eabm6074, 2022.
+\bibitem{px4} L.~Meier, D.~Honegger, and M.~Pollefeys, ``PX4: A node-based multithreaded open source robotics framework for deeply embedded platforms,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2015, pp. 6235--6240.
+\bibitem{gazebo} N.~Koenig and A.~Howard, ``Design and use paradigms for Gazebo, an open-source multi-robot simulator,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2004, pp. 2149--2154.
+\bibitem{edt} P.~F. Felzenszwalb and D.~P. Huttenlocher, ``Distance transforms of sampled functions,'' \emph{Theory of Computing}, vol.~8, pp. 415--428, 2012.
+\bibitem{haddadin} S.~Haddadin, A.~De~Luca, and A.~Albu-Schäffer, ``Robot collisions: A survey on detection, isolation, and identification,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~6, pp. 1292--1312, 2017.
+\bibitem{vovk} V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}. New York, NY, USA: Springer, 2005.
+\bibitem{angelopoulos} A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol.~16, no.~4, pp. 494--591, 2023.
+\end{thebibliography}
+
+\end{document}
