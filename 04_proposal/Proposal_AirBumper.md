@@ -6,6 +6,7 @@ Team: Egemen Çevik (150220012), Cumali Sarı (150230038), Ahmet Enes Çiğdem (
 > The submitted version is [`Proposal_AirBumper.pdf`](Proposal_AirBumper.pdf), with source in `latex/proposal.tex`. This Markdown copy is kept in sync for easy reading, and its Tables I–V match the PDF.
 > Round 2 addresses the TA's feedback ([`TA_Feedback_Round1.md`](TA_Feedback_Round1.md)): core vs. additional experiments, Tables I–V cited in the text, and a slow-contact channel plus a low-speed study (E2) for C1.
 > This is the **merged** round-2 version: our revision plus the corrected parts from Cumali's draft. Both earlier drafts are in [`alternatives/`](alternatives/README.md).
+> **Final** (06.12.2026): Cumali's final edits plus the consistency fixes are also in `latex/proposal_round2_final.tex` / `proposal_round2_final.pdf`, which are identical to `latex/proposal.tex` / `Proposal_AirBumper.pdf`.
 
 ## 1. Problem description and primary reference paper
 
@@ -47,9 +48,9 @@ No public benchmark contains invisible and transient obstacles for MAVs, so we w
 
 - **S1: Static glass (30 worlds).** Rooms and corridors with 1–4 glass walls, glass doors (recreating the three-door world of [1]) and windows at random positions and heights. Tests detection and memory for invisible static obstacles.
 - **S2: Transient (20 worlds).** A glass door opens 20–120 s after the first contact; a visible panel on the shortest route is removed after contact; a pole hits the cage from below or above the LiDAR FOV (the paper's stick test). Tests phantom-wall failures.
-- **S3: False-alarm stress (15 worlds).** Collision-free flights with wind gusts (WindEffects), aggressive stop-and-go and sharp turns, high-speed flight and doubled IMU noise. Measures false alarms per hour.
+- **S3: False-alarm stress (20 worlds).** Collision-free flights with wind gusts (WindEffects), aggressive stop-and-go and sharp turns, high-speed flight and doubled IMU noise. Measures false alarms per hour.
 
-Each set is split by world into 50/20/30% train/calibration/test subsets, and we fly at v_max ∈ {0.5, 1.0} m/s. A fourth set, **S4**, contains scripted approaches to glass panels at fixed impact speeds for the low-speed contact study (E2), split in the same way. The core plan needs approximately 2 h of collision-free flight for calibration (Sec. 4), a separate collision-free test set of approximately 10 h and approximately 500 labeled collisions. Larger world counts, v_max = 1.5 m/s and a ≥ 50 h test set are additional (Sec. 5).
+Each set is split by world into 50/20/30% train/calibration/test subsets, and we fly at v_max ∈ {0.5, 1.0} m/s. A fourth set, **S4**, contains scripted approaches to glass panels at fixed impact speeds for the low-speed contact study (E2). For each speed and angle it has 10 training, 10 calibration and 20 test contacts on separate panel worlds (600 contacts): the calibration split sets v_safe and the test split gives the reported TPR. The core plan needs approximately 2 h of collision-free flight for calibration (Sec. 4), a separate collision-free test set of approximately 10 h and approximately 900 labeled collisions (600 of them in S4). Larger world counts, v_max = 1.5 m/s and a ≥ 50 h test set are additional (Sec. 5).
 
 ## 3. Challenges and limitations
 
@@ -79,7 +80,7 @@ We will reimplement Air Bumper as baseline B1 in ROS 2 with PX4 SITL. This port 
 **(b) Two detection channels.** A slow contact produces no acceleration spike (L1), so C1 does not rely on spikes alone.
 
 - The **impact** channel uses a window W = 0.1 s: the peak 3D residual norm ‖r‖, which removes the per-axis issue in L2, the peak jerk and the angular-rate residual.
-- The **stall** channel uses a window W_s = 0.5 s: the deficit between commanded and measured velocity along the commanded direction and the growth of the position-tracking error. It detects an MAV that keeps pushing against an obstacle it cannot pass, which is how a gentle contact shows up.
+- The **stall** channel uses a window W_s = 0.5 s: the deficit between commanded and measured velocity along the commanded direction and the growth of the position-tracking error. It detects an MAV that keeps pushing against an obstacle it cannot pass, which is how a gentle contact shows up; Air Bumper notes this effect but uses it only to motivate recovery [1, Sec. V-A].
 
 A small, interpretable logistic regression maps each channel's features to a score s ∈ [0, 1]; it is trained on contacts from the training worlds of S1, S2 and S4, which cover impact speeds of 0.1–1.0 m/s. We also test s = ‖r‖ alone as an ablation. We do not relax the threshold for low speeds: every speed uses the same calibrated threshold, so any gain on gentle contacts must come from the features and not from extra false alarms.
 
@@ -87,7 +88,7 @@ A small, interpretable logistic regression maps each channel's features to a sco
 
 - Under exchangeability, a new collision-free decision triggers with probability ≤ α. Each channel uses α/2, so by the union bound the expected number of false triggers is at most α·3600/Δ per hour, even though the windows overlap.
 - An alarm event is the first trigger, followed by a 0.5 s lockout, so the false-alarm *event* rate is lower still.
-- The core targets are 5 and 20 false alarms/h: for 5/h, α ≈ 1.4·10⁻⁴ and n ≥ 2/α ≈ 14,400 decisions (0.4 h of flight); we collect approximately 2 h.
+- The core targets are 5 and 20 false alarms/h: for 5/h, α ≈ 1.4·10⁻⁴ and n ≥ 2/α ≈ 14,400 decisions (0.4 h of flight); we collect approximately 2 h in the S3 calibration worlds, whose gusts and maneuvers also set the stall threshold.
 - Because the decisions are temporally correlated, we verify the rates empirically on the 10 h test set with exact Poisson 95% intervals (approximately 50 expected events at 5/h).
 
 **(d) Residual-based estimation.** We compute the direction Ĉ from −r in place of −a, using azimuth and polar angle as in [1]. This removes the MAV's own acceleration from the direction estimate, recovery setpoint and mapped patch (L3).
@@ -98,7 +99,7 @@ A small, interpretable logistic regression maps each channel's features to a sco
 
 **(b) Decaying belief.** Each mark k stores its contact patch, hit count h_k and last-hit time t_k. Its belief decays as b_k(t) = exp(−(t − t_k)/τ_class), with τ_invisible = 600 s, τ_unseen = 60 s and τ_visible = 10 s. The visible-contact memory lasts long enough to prevent an immediate repeat hit; LiDAR observations cover the obstacle after that. We tune all three values on calibration worlds and run a sensitivity study. A new hit within 0.3 m merges with the existing mark, increments the hit count (h_k + 1) and resets t_k. Repeated contacts keep glass in memory, while memories of transient obstacles and false alarms fade.
 
-**(c) Graded costs and speed limits.** The voxel cost is c = c_max·b_k, and a mark is lethal only if h_k ≥ 2. An unconfirmed mark has a high cost but remains passable, so a single mark cannot make the goal unreachable. Near decayed or unconfirmed marks, we limit the setpoint speed to v_safe. This is safe only if C1 detects contacts at that speed, which L1 shows a spike threshold cannot. Detection becomes easier as impact speed grows, while a slower contact is gentler. We therefore do not fix v_safe in advance: we set it to the **lowest** impact speed at which C1 reaches TPR ≥ 0.95 within 1 s at 5 false alarms/h in the low-speed study (E2, calibration worlds; we expect about 0.3 m/s). Near marks, the follower holds the speed at v_safe rather than below it, so a revisit hits at a speed that E2 has tested. If no speed up to 0.5 m/s meets this, we drop the speed limit and make invisible marks lethal at the first hit (h_k ≥ 1, as in B1); unseen and visible marks still decay, and E4 reports the cost of this fallback.
+**(c) Graded costs and speed limits.** The voxel cost is c = c_max·b_k, and a mark is lethal only if h_k ≥ 2. An unconfirmed mark has a high cost but remains passable, so a single mark cannot make the goal unreachable. Near decayed or unconfirmed marks, we limit the setpoint speed to v_safe. This is safe only if C1 detects contacts at that speed, which L1 shows a spike threshold cannot. Detection becomes easier as impact speed grows, while a slower contact is gentler. We therefore do not fix v_safe in advance: we set it to the **lowest** impact speed at which C1 reaches TPR ≥ 0.95 within 1 s at 5 false alarms/h in the low-speed study (E2 calibration split: at least 29 of 30 contacts per speed; we expect about 0.3 m/s). Near marks, the follower holds the speed at v_safe rather than below it, so a revisit hits at a speed that E2 has tested. A limit of 1.0 m/s would equal the cruise speed and change nothing, so if no speed up to 0.5 m/s meets this, we drop the speed limit and make invisible marks lethal at the first hit (h_k ≥ 1, as in B1); unseen and visible marks still decay, and E4 reports the cost of this fallback.
 
 We will implement the method as Python (`rclpy`) nodes: `imu_residual`, `collision_detector`, `reaction`, `collision_memory` and `voxel_planner`. Memory only changes voxel costs and speed limits, so it can be added to any voxel-based planner.
 
@@ -111,7 +112,7 @@ We expect the following improvements over [1]: (1) a false-alarm rate set before
 - **RQ3 (Memory):** Does C2 avoid phantom-wall failures with transient obstacles and false alarms, and how many repeat collisions on static glass does it add compared with permanent memory?
 - **RQ4 (System):** Does the full system increase mission success, reduce crashes and shorten time-to-goal compared with the baselines?
 
-Table III lists the configurations; the core compares B1, B2 and Ours. We split the plan into **core** experiments, which we commit to and which answer all four RQs, and **additional** experiments that we run only after the core is complete (Table IV). We will measure detection per collision event using ground truth from the cage contact sensor: TPR, false alarms per hour of collision-free flight (exact Poisson 95% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
+Table III lists the configurations; the core compares B1, B2 and Ours. We split the plan into **core** experiments, which we commit to and which answer all four RQs, and **additional** experiments that we run only after the core is complete (Table IV). We will measure detection per collision event using ground truth from the cage contact sensor: TPR (exact binomial 95% intervals), false alarms per hour of collision-free flight (exact Poisson 95% intervals), empirical versus target false-alarm rate, detection latency and ROC-AUC. For estimation, we measure direction error (deg) and post-recovery distance to the obstacle (m).
 
 **Table III. Baselines and ablations.**
 
@@ -134,9 +135,9 @@ Memory metrics are phantom volume (m³ of marked cost with no real obstacle, int
 |---|---|---|---|
 | | ***Core*** | | |
 | E1 | Offline detection: ROC, TPR at matched false-alarm rate, B1 vs. C1, per speed and wind level | S1–S3 test logs | RQ1 |
-| E2 | Low-speed contacts: TPR and latency vs. impact speed {0.1, 0.2, 0.3, 0.5, 1.0} m/s × 3 angles × 20 repeats (300 contacts), B1 vs. C1 at 5 and 20/h; sets v_safe | S4 | RQ1, RQ3 |
+| E2 | Low-speed contacts: TPR and latency vs. impact speed {0.1, 0.2, 0.3, 0.5, 1.0} m/s × 3 angles × 20 repeats (300 test contacts), B1 vs. C1 at 5 and 20/h; sets v_safe on the 150 calibration contacts | S4 | RQ1, RQ3 |
 | E3 | Calibration validity: target {5, 20}/h vs. measured | 10 h collision-free test | RQ1 |
-| E4 | Memory (closed loop, oracle detector): permanent vs. C2 | S1, S2 test | RQ3 |
+| E4 | Memory (closed loop, oracle detector): permanent vs. C2, 3 seeds | S1, S2 test | RQ3 |
 | E5 | Full system: B1 vs. Ours at 1.0 m/s, 3 seeds | S1–S3 test | RQ4 |
 | E6 | Estimation (offline, no extra flights): raw vs. residual direction; recovery distance | E1 logs | RQ2 |
 | | ***Additional*** | | |
@@ -144,7 +145,7 @@ Memory metrics are phantom volume (m³ of marked cost with no real obstacle, int
 | A2 | Full grid B0–B4 vs. Ours × 3 speeds, more worlds | S1–S3 test | RQ4 |
 | A3 | Ablations/sensitivity: τ, lethal-after-h, v_safe, LiDAR evidence, W, decay-only memory | Calibration worlds | RQ3, RQ4 |
 
-The core needs approximately 20 h of simulated flight: 12 h collision-free, 1 h for E2, 5 h of S1/S2 episodes for E1 and 3 h for E4 and E5 (about 200 episodes of 60 s); E6 reuses the E1 logs. At a PX4 SITL real-time factor of about 1, three parallel containers finish this in one night (about 7 h).
+The core needs approximately 23 h of simulated flight: 13 h collision-free in S3 (1 h of training data, 2 h calibration, 10 h test), 1 h for the 600 S4 contacts, 5 h of S1/S2 episodes for C1 training and E1, and 4 h for E4 and E5 (about 220 episodes of 60 s: 15 and 21 test worlds, 2 configurations, 3 seeds); E6 reuses the E1 logs. At a PX4 SITL real-time factor of about 1, three parallel containers finish this in one night (about 8 h).
 
 Worlds are the unit of statistical analysis. We will report 95% bootstrap confidence intervals over worlds, McNemar tests for success/failure and Wilcoxon signed-rank tests for continuous metrics, with Holm correction. All hyperparameters, including the B1 threshold, will be tuned only on calibration worlds.
 

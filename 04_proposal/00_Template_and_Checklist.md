@@ -6,13 +6,15 @@
 
 The feedback is in [`TA_Feedback_Round1.md`](TA_Feedback_Round1.md).
 
-- [x] **Scope split:** Table IV now has a *Core* (E1–E6) and an *Additional* (A1–A3) block; Table III marks B0/B3/B4 as additional. Core data reduced (≈2 h calibration, ≈10 h false-alarm test, ≈500 collisions, ≈20 h simulated flight in total). Targets {5, 20}/h are core; 1/h moved to A1
+- [x] **Scope split:** Table IV now has a *Core* (E1–E6) and an *Additional* (A1–A3) block; Table III marks B0/B3/B4 as additional. Core data reduced (≈2 h calibration, ≈10 h false-alarm test, ≈900 collisions, ≈23 h simulated flight in total). Targets {5, 20}/h are core; 1/h moved to A1
 - [x] **Tables I–V cited** with `\ref` in Sections II, III, V and VI
 - [x] **Gentle contacts:** C1 now has an impact channel (0.1 s) and a stall channel (0.5 s, velocity deficit + tracking-error growth), each calibrated at α/2. New core experiment E2 (low-speed sweep 0.1–1.0 m/s, set S4). C2 speed limit is now v_safe = the lowest speed C1 detects reliably in E2, with a fallback (invisible marks lethal at the first hit)
 - [x] Alarm events defined (decision every 0.1 s, 0.5 s lockout), which fixes the sliding vs. non-overlapping window mismatch
 - [x] Timeline replaced with the remaining weeks (7–29 Dec); fallback B1 + C1 + E1–E3
 - [x] Merged with Cumali's draft (corrected v_safe rule, class-specific fallback, no relaxed threshold, training range, third question); comparison in [`alternatives/README.md`](alternatives/README.md)
-- [x] PDF rebuilt: **body 4 pages, references on page 5** ✅ (limit: 4 + 1)
+- [x] Cumali's final edits (`proposal_round2_final`) checked; consistency fixes applied: S3 = 20 worlds (whole-world split), S4 split 10/10/20 per speed and angle (v_safe set on calibration, TPR reported on test, ≥ 29/30 rule), exact binomial intervals for TPR, stall threshold calibrated with gusts, Air Bumper's own "fails to reach target velocity" note cited, E4 seeds, budget recomputed (23 h, ≈220 episodes)
+- [x] `latex/proposal_round2_final.tex` = `latex/proposal.tex`, and `proposal_round2_final.pdf` = `Proposal_AirBumper.pdf`
+- [x] PDF rebuilt: **body 4 pages, references on page 5** ✅ (limit: 4 + 1); Tables I–V in citation order, each in its own section
 - [ ] ⚠️ Egemen reviews the merged version
 - [ ] Everyone reads the revised PDF before the round-2 submission
 - [ ] One member submits round 2 (date TBA)
@@ -43,7 +45,7 @@ The feedback is in [`TA_Feedback_Round1.md`](TA_Feedback_Round1.md).
 | Propose a **potentially effective solution** | C1 (calibrated detection) + C2 (forgetting memory) | ✅ |
 | **Go beyond implementing an existing system** | The reimplementation is only baseline B1. C1 and C2 are new | ✅ |
 | **Systematic investigation, well-designed evaluation** | 4 RQs, configurations in Table III, metrics, 5 core + 4 additional experiments (Table IV), statistics | ✅ |
-| Feasible, clearly scoped | Python nodes, PX4 SITL, lightweight voxel planner; core vs. additional experiments, ≈20 h simulated flight for the core, fallback B1 + C1 + E1–E3 | ✅ |
+| Feasible, clearly scoped | Python nodes, PX4 SITL, lightweight voxel planner; core vs. additional experiments, ≈23 h simulated flight for the core, fallback B1 + C1 + E1–E3 | ✅ |
 | Each student has distinct, documented responsibilities | 3 named roles in Section 6 (Table V) | ✅ |
 | Complete references, one consistent style | IEEE style, [1]–[13], all cited in the text | ✅ |
 | Max 4 pages + 1 page of references | PDF is 4 pages including references | ✅ |
