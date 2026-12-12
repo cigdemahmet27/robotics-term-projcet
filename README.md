@@ -5,7 +5,7 @@
 **Title:** *Bump Once, Remember Wisely: Calibrated Collision Detection and Forgetting Memory for Aerial Robots Among Invisible Obstacles*
 **Team:** Egemen Çevik, Cumali Sarı, Ahmet Enes Çiğdem
 **Course:** YZV406E Robotics, Prof. Dr. Sanem Sarıel, Fall 2026–27
-**Status:** 📚 Proposal stage (no code yet)
+**Status:** 📚 Proposal stage; original Air Bumper code copied into `02_baseline_code/` (12.12.2026), our own code not started
 
 | Date | Milestone |
 |---|---|
@@ -26,6 +26,7 @@
 | 3 | [`01_papers/Air_Bumper_ICRA2024.md`](01_papers/Air_Bumper_ICRA2024.md) | ⭐ The primary paper explained |
 | 4 | [`04_proposal/Proposal_AirBumper.md`](04_proposal/Proposal_AirBumper.md) | ⭐ The full proposal text we submit (≤ 4 pages + 1 page refs) |
 | 5 | [`04_proposal/TA_Feedback_Round1.md`](04_proposal/TA_Feedback_Round1.md) | ⚠️ TA feedback to address in round 2 |
+| 6 | [`02_baseline_code/README.md`](02_baseline_code/README.md) | The original Air Bumper code: where each part of the paper is, and how the code differs from it |
 | — | [`GLOSSARY.md`](GLOSSARY.md) | Any unknown term, explained simply |
 
 ## 📁 Folder structure
@@ -43,6 +44,12 @@ Term_projcet/
 ├── 01_papers/                    ← the primary paper
 │   ├── Air_Bumper_ICRA2024.pdf   ⭐ original PDF
 │   └── Air_Bumper_ICRA2024.md    ⭐ explained
+│
+├── 02_baseline_code/             ← original Air Bumper code (ROS 1, GPLv3), basis for baseline B1
+│   ├── README.md                 ⭐ paper ↔ code map, code-vs-paper differences
+│   ├── UPSTREAM.md               ← source commits + list of our changes
+│   ├── air_bumper/               ← detection, recovery, PX4 SITL world
+│   └── Collision-Aware-GIE-Mapping/  ← GPU voxel map with collision marks
 │
 └── 04_proposal/                  ← what we submit
     ├── 00_Template_and_Checklist.md  ← ⭐ homework analysis + section template + to-do list
