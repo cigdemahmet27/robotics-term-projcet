@@ -1,0 +1,5 @@
+# Not built in the CPU/Intel-GPU baseline image (requires NVIDIA CUDA).
+Collision-Aware-GIE-Mapping/
+.git/
+*.bag
+*.log

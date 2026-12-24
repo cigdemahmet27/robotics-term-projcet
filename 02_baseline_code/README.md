@@ -6,8 +6,8 @@ The official source code of our primary paper, Air Bumper (ICRA 2024). We use it
 |---|---|---|
 | `air_bumper/` | IMU collision detection, collision estimation, recovery control, collision point cloud, PX4 SITL world/models/launch files | ✅ Copied |
 | `Collision-Aware-GIE-Mapping/` | GPU (CUDA) voxel map + EDT that stores the collision marks | ✅ Copied |
-| `docker/` | ROS Noetic + PX4 v1.13 + Gazebo 11 + CUDA 11.8 image for running it | ⚠️ Not written yet |
-| `SETUP.md` | Step-by-step setup guide | ⚠️ Not written yet |
+| `docker/` | ROS Noetic + PX4 v1.13 + Gazebo 11 image for running `air_bumper` (Intel/CPU; CUDA `GIE` mapper still needs an NVIDIA image) | ✅ Ready (air_bumper) |
+| `SETUP.md` | Step-by-step setup guide | ✅ Written |
 
 The original stack is ROS 1 Noetic (Ubuntu 20.04) with MAVROS, so it runs only inside Docker on our Ubuntu 26.04 machines.
 
