@@ -1,0 +1,12 @@
+Visualization Manager:
+  Class: ""
+  Displays:
+    - {Class: rviz_default_plugins/Map, Name: LiDAR map, Enabled: true, Topic: {Value: /lidar_map}}
+    - {Class: rviz_default_plugins/Path, Name: Path, Enabled: true, Line Style: Billboards, Line Width: 0.05, Topic: {Value: /planned_path}}
+    - {Class: rviz_default_plugins/MarkerArray, Name: Collision marks, Enabled: true, Topic: {Value: /collision_markers}}
+    - {Class: rviz_default_plugins/Odometry, Name: Drone, Enabled: true, Keep: 1, Covariance: {Value: false}, Topic: {Value: /odom}}
+  Global Options: {Fixed Frame: map, Background Color: 48; 48; 48}
+  Tools:
+    - {Class: rviz_default_plugins/MoveCamera}
+  Views:
+    Current: {Class: rviz_default_plugins/Orbit, Distance: 11, Pitch: 0.9, Yaw: 4.71, Focal Point: {X: 3.5, Y: 0.7, Z: 0.5}}

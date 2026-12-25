@@ -5,7 +5,7 @@
 **Title:** *Bump Once, Remember Wisely: Calibrated Collision Detection and Forgetting Memory for Aerial Robots Among Invisible Obstacles*
 **Team:** Egemen Çevik, Cumali Sarı, Ahmet Enes Çiğdem
 **Course:** YZV406E Robotics, Prof. Dr. Sanem Sarıel, Fall 2026–27
-**Status:** 📚 Proposal stage; original Air Bumper code copied into `02_baseline_code/` (12.12.2026), our own code not started
+**Status:** 📚 Proposal stage; original Air Bumper code copied into `02_baseline_code/` (12.12.2026), our own ROS 2 code started in `03_code/` (25.12.2026)
 
 | Date | Milestone |
 |---|---|
@@ -26,7 +26,8 @@
 | 3 | [`01_papers/Air_Bumper_ICRA2024.md`](01_papers/Air_Bumper_ICRA2024.md) | ⭐ The primary paper explained |
 | 4 | [`04_proposal/Proposal_AirBumper.md`](04_proposal/Proposal_AirBumper.md) | ⭐ The full proposal text we submit (≤ 4 pages + 1 page refs) |
 | 5 | [`04_proposal/TA_Feedback_Round1.md`](04_proposal/TA_Feedback_Round1.md) | ⚠️ TA feedback to address in round 2 |
-| 6 | [`02_baseline_code/README.md`](02_baseline_code/README.md) | The original Air Bumper code: where each part of the paper is, and how the code differs from it |
+| 6 | [`05_plan/Project_Plan.md`](05_plan/Project_Plan.md) | ⭐ Plan from the proposal to the presentation: who builds what, timeline, demos |
+| 7 | [`02_baseline_code/README.md`](02_baseline_code/README.md) | The original Air Bumper code: where each part of the paper is, and how the code differs from it |
 | — | [`GLOSSARY.md`](GLOSSARY.md) | Any unknown term, explained simply |
 
 ## 📁 Folder structure
@@ -51,13 +52,20 @@ Term_projcet/
 │   ├── air_bumper/               ← detection, recovery, PX4 SITL world
 │   └── Collision-Aware-GIE-Mapping/  ← GPU voxel map with collision marks
 │
-└── 04_proposal/                  ← what we submit
-    ├── 00_Template_and_Checklist.md  ← ⭐ homework analysis + section template + to-do list
-    ├── Proposal_AirBumper.md         ← ⭐ the proposal text (Markdown copy)
-    ├── Proposal_AirBumper.pdf        ← ⭐ the submitted PDF
-    ├── TA_Feedback_Round1.md         ← TA feedback + what we changed
-    ├── alternatives/                 ← earlier round-2 drafts (ours v1, Cumali's) + comparison
-    └── latex/                        ← LaTeX source of the PDF
+├── 03_code/                      ← our ROS 2 code (recovery + collision memory, Gazebo demo)
+│   ├── README.md                 ⭐ how to run the demo, interfaces for the other modules
+│   └── demo/                     ← recorded demo videos
+│
+├── 04_proposal/                  ← what we submit
+│   ├── 00_Template_and_Checklist.md  ← ⭐ homework analysis + section template + to-do list
+│   ├── Proposal_AirBumper.md         ← ⭐ the proposal text (Markdown copy)
+│   ├── Proposal_AirBumper.pdf        ← ⭐ the submitted PDF
+│   ├── TA_Feedback_Round1.md         ← TA feedback + what we changed
+│   ├── alternatives/                 ← earlier round-2 drafts (ours v1, Cumali's) + comparison
+│   └── latex/                        ← LaTeX source of the PDF
+│
+└── 05_plan/                      ← how we get from the proposal to the presentation
+    └── Project_Plan.md           ⭐ tasks per member, gates, demos, slide outline
 ```
 
 ## 🧭 The project in 30 seconds
