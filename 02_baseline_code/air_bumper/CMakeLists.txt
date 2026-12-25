@@ -98,3 +98,9 @@ install(DIRECTORY launch/
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
 
+
+# [YZV406E change] make every target wait for this package's generated message headers
+# (upstream misses this, so a parallel catkin build can fail with "activity_pose.h: No such file")
+foreach(t imu_detection add_point_cloud grad_recover grad_recover_node air_bumper air_bumper_node)
+  add_dependencies(${t} ${PROJECT_NAME}_generate_messages_cpp ${catkin_EXPORTED_TARGETS})
+endforeach()

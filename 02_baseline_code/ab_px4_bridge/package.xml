@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>ab_px4_bridge</name>
+  <version>0.1.0</version>
+  <description>
+    Our minimal stand-in for the "PX4 control module" that Air Bumper's SITL setup
+    leaves to the user: turns air_bumper/activity_pose commands into MAVROS position
+    setpoints and sends air_bumper/confirmation back. Not part of the upstream code.
+  </description>
+  <maintainer email="noreply@example.com">YZV406E Team</maintainer>
+  <license>GPLv3</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>mavros_msgs</exec_depend>
+  <exec_depend>air_bumper</exec_depend>
+</package>

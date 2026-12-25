@@ -35,6 +35,30 @@
           </friction>
         </surface>
       </collision>
+      <!-- [YZV406E change] collision-only ring cage (no visual, so the GPU LiDAR cannot see it).
+           The paper's real MAV is caged, but the released sim model was not: the rotors hit
+           obstacles and the drone flipped. Iris rotors reach 0.384 m from the centre, so the
+           ring has r = 0.40 m; a flat cylinder (not a sphere) so the drone can stand on it. -->
+      <collision name='cage_ring_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.40</radius>
+            <length>0.15</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <min_depth>0.001</min_depth>
+              <max_vel>0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
       <visual name='base_link_inertia_visual'>
         <pose>0 0 0 0 0 0</pose>
         <geometry>

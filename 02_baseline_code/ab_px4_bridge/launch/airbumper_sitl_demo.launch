@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- Air Bumper nodes + our PX4 bridge for the SITL demo (start px4_air_bumper.launch first).
+     Same parameters as air_bumper/launch/air_bumper_sitl.launch, imu_detection_sitl.launch
+     and pclgen_sitl.launch; the only additions are the stdin answer and px4_bridge. -->
+<launch>
+    <arg name="vehicle" default="iris_0"/>
+    <!-- air_bumper_node asks on stdin: 1 = normal flight, 2 = collision reaction -->
+    <arg name="flight_mode" default="2"/>
+    <arg name="cruise_speed" default="1.0"/>
+
+    <group ns="$(arg vehicle)">
+        <node pkg="air_bumper" type="air_bumper_node" name="air_bumper_node" output="screen"
+              launch-prefix="$(find ab_px4_bridge)/scripts/feed_stdin.sh $(arg flight_mode)">
+            <param name="sim_flg" value="true" type="bool"/>
+            <param name="grad_flg" value="false" type="bool"/>
+            <param name="flight_alt" value="1.5" type="double"/>
+            <param name="react_d" value="0.46" type="double"/>
+            <param name="waypoint_num" value="4" type="int"/>
+            <param name="waypoint0_x" value="0.0" type="double"/>
+            <param name="waypoint0_y" value="0.0" type="double"/>
+            <param name="waypoint0_z" value="1.5" type="double"/>
+            <param name="waypoint1_x" value="0.0" type="double"/>
+            <param name="waypoint1_y" value="-5.0" type="double"/>
+            <param name="waypoint1_z" value="1.5" type="double"/>
+            <param name="waypoint2_x" value="0.0" type="double"/>
+            <param name="waypoint2_y" value="-10.0" type="double"/>
+            <param name="waypoint2_z" value="1.5" type="double"/>
+            <param name="waypoint3_x" value="0.0" type="double"/>
+            <param name="waypoint3_y" value="-15.0" type="double"/>
+            <param name="waypoint3_z" value="1.5" type="double"/>
+        </node>
+
+        <node pkg="air_bumper" type="imu_detection" name="imu_detection" output="screen"/>
+
+        <node pkg="air_bumper" type="add_point_cloud" name="add_point_cloud_node" output="screen">
+            <rosparam command="load" file="$(find air_bumper)/config/pclgen.yaml"/>
+        </node>
+
+        <node pkg="ab_px4_bridge" type="px4_bridge.py" name="px4_bridge" output="screen">
+            <env name="PYTHONUNBUFFERED" value="1"/>
+            <param name="takeoff_alt" value="1.5"/>
+            <param name="cruise_speed" value="$(arg cruise_speed)"/>
+        </node>
+    </group>
+
+    <!-- The Gazebo LiDAR plugin publishes on /velodyne_points, but GIE's SITL launch file
+         remaps its input to /iris_0/velodyne_points: relay instead of editing upstream files -->
+    <node pkg="topic_tools" type="relay" name="velodyne_relay"
+          args="/velodyne_points /$(arg vehicle)/velodyne_points"/>
+</launch>

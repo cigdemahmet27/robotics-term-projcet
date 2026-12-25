@@ -28,12 +28,21 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
             "MinSizeRel" "RelWithDebInfo")
 endif()
 
+# [YZV406E change] GPU architectures: upstream hard-coded sm_72 (Jetson Xavier).
+# Default covers RTX 20xx (75), 30xx (86), 40xx (89); override with
+#   catkin build --cmake-args -DGIE_CUDA_ARCHS="86"
+set(GIE_CUDA_ARCHS "75;86;89" CACHE STRING "CUDA SM architectures to build for")
+set(GIE_GENCODE "")
+foreach(arch ${GIE_CUDA_ARCHS})
+    list(APPEND GIE_GENCODE "-gencode=arch=compute_${arch},code=sm_${arch}")
+endforeach()
+
 if( ${CMAKE_BUILD_TYPE} STREQUAL Release)
-    SET(CUDA_NVCC_FLAGS "-arch=sm_72;-O3;-use_fast_math;-ftz=true;-prec-div=false;-prec-sqrt=false;-rdc=true" CACHE STRING "nvcc flags" FORCE)
+    SET(CUDA_NVCC_FLAGS "${GIE_GENCODE};-O3;-use_fast_math;-ftz=true;-prec-div=false;-prec-sqrt=false;-rdc=true" CACHE STRING "nvcc flags" FORCE)
     message("build CUDA with -O3")
 else()
     message("build CUDA with Debug")
-    SET(CUDA_NVCC_FLAGS "-g;-G;-arch=sm_72;-ftz=true;-rdc=true" CACHE STRING "nvcc flags" FORCE)
+    SET(CUDA_NVCC_FLAGS "-g;-G;${GIE_GENCODE};-ftz=true;-rdc=true" CACHE STRING "nvcc flags" FORCE)
     SET(CUDA_VERBOSE_BUILD ON CACHE BOOL "nvcc verbose" FORCE)
 endif()
 set(CUDA_NVCC_FLAGS ${CUDA_NVCC_FLAGS} -std=c++14)
@@ -104,7 +113,16 @@ target_link_libraries(
         ${CUDA_LIBRARIES}
 )
 
-target_link_libraries(${PROJECT_NAME}_node cutt cudadevrt)
+# [YZV406E change] upstream linked the generic libcutt.a / libcudadevrt.a (CUDA 11.4 builds).
+# The bundled cuTT only has GPU code up to sm_75 (no PTX), so prefer the cuTT that our
+# Docker image builds in /opt/cutt (sm_75/86/89 + PTX); use the CUDA toolkit's cudadevrt.
+find_library(GIE_CUTT_LIB NAMES cutt PATHS /opt/cutt/lib NO_DEFAULT_PATH)
+if(NOT GIE_CUTT_LIB)
+    message(WARNING "cuTT not found in /opt/cutt/lib; using the bundled one (GPU <= sm_75 only)")
+    set(GIE_CUTT_LIB cutt_pc_cuda_11.8)
+endif()
+message("GIE links cuTT: ${GIE_CUTT_LIB}")
+target_link_libraries(${PROJECT_NAME}_node ${GIE_CUTT_LIB} ${CUDA_cudadevrt_LIBRARY})
 
 # IF(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
 #     target_link_libraries(${PROJECT_NAME}_node cutt_nx_cuda_${CUDA_VERSION_STRING} cudadevrt_nx_cuda_${CUDA_VERSION_STRING})
