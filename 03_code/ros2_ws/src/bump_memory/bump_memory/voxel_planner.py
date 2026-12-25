@@ -15,15 +15,17 @@ from std_msgs.msg import String
 
 from .core.grid import Grid, astar
 from .util import cloud_world_offsets, rotation, spin, xyz
-from .worlds import GOAL, ROOM
+from .worlds import GOAL_Z, ROOM
 
 
 class VoxelPlanner(Node):
     def __init__(self):
         super().__init__("voxel_planner")
         g = lambda n, v: self.declare_parameter(n, v).value
-        self.goal = np.array(g("goal", list(GOAL)))
-        self.v_max, self.inflate = g("v_max", 1.0), g("inflation", 0.50)
+        self.goal = np.array([*g("goal", [7.0, 0.0]), GOAL_Z])
+        self.home = np.array([*g("home", [0.0, 0.0]), GOAL_Z])
+        self.patrol, self.legs = g("patrol", False), 0      # patrol: fly goal, home, goal, ...
+        self.v_max, self.inflate = g("v_max", 1.0), g("inflation", 0.55)
         self.grid = Grid(ROOM["xmin"] - 0.5, ROOM["ymin"] - 0.5, ROOM["xmax"] + 0.5, ROOM["ymax"] + 0.5)
         rows, cols = np.indices(self.grid.shape)
         self.cells = np.stack([self.grid.origin[0] + (cols + 0.5) * self.grid.res,
@@ -62,8 +64,10 @@ class VoxelPlanner(Node):
     def patch_distance(self, mark, xy):
         """Horizontal distance to the contact patch: a segment of half-length l at the flight height."""
         n = np.array(mark["normal"][:2])
-        n = n / max(np.linalg.norm(n), 1e-9)
         d = xy - np.array(mark["center"][:2])
+        if np.linalg.norm(n) < 0.5:              # hit from above or below: the patch is a disc
+            return np.maximum(np.linalg.norm(d, axis=-1) - self.mem["cage_radius"], 0.0)
+        n = n / np.linalg.norm(n)
         along = np.abs(d @ np.array([-n[1], n[0]]))
         return np.hypot(d @ n, np.maximum(along - self.mem["cage_radius"], 0.0))
 
@@ -116,12 +120,17 @@ class VoxelPlanner(Node):
         if self.scans < 5:
             self.state = "WAIT"
         elif self.state == "GOAL" or dist < 0.25:
+            if self.state != "GOAL":
+                self.legs += 1
             self.state = "GOAL"
+            if self.patrol:
+                self.goal, self.home, self.state = self.home, self.goal, "FLY"
+                self.plan()
         elif self.path is None:
             self.state = "BLOCKED"
         else:
             i = int(np.argmin(np.linalg.norm(self.path - self.pos[:2], axis=1)))
-            target = self.path[min(i + 6, len(self.path) - 1)]
+            target = self.path[min(i + 4, len(self.path) - 1)]
             d = target - self.pos[:2]
             speed = min(limit, max(0.15, 0.8 * dist))
             v[:2] = d / max(np.linalg.norm(d), 1e-6) * speed
@@ -131,7 +140,7 @@ class VoxelPlanner(Node):
         out.twist.linear.x, out.twist.linear.y = float(v[0]), float(v[1])
         self.vel_pub.publish(out)
         self.state_pub.publish(String(data=json.dumps(dict(
-            state=self.state, limit=limit, goal_dist=round(dist, 2)))))
+            state=self.state, limit=limit, goal_dist=round(dist, 2), legs=self.legs))))
 
 
 def main():

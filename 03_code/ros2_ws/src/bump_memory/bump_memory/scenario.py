@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 
 import cv2
 import numpy as np
@@ -19,7 +20,8 @@ from sensor_msgs.msg import Image
 from std_msgs.msg import Float64, String
 
 from .util import rotation, spin, stamp_s, xyz
-from .worlds import GOAL, ROOM, SCENARIOS
+from .core.memory import CollisionMemory, Mark
+from .core.suite import ROOM, is_phantom, spec, true_obstacles
 
 W, H, FPS, SCALE = 640, 360, 15, 50
 FONT = cv2.FONT_HERSHEY_SIMPLEX
@@ -30,9 +32,13 @@ class Scenario(Node):
         super().__init__("scenario")
         g = lambda n, v: self.declare_parameter(n, v).value
         self.name, self.label = g("scenario", "door"), g("label", "")
-        self.door_delay, self.duration = g("door_delay", 30.0), g("duration", 120.0)
+        self.seed, self.duration = g("seed", 0), g("duration", 120.0)
         self.out, self.record = g("out", ""), g("record", True)
-        self.spec = SCENARIOS[self.name]
+        self.spec = spec(self.name)
+        self.delay = next((p["opens"] for p in self.spec["panes"] if p["opens"] is not None), None)
+        self.legs, self.blocked_events, self.false_blocked, self.phantom_w = 0, 0, 0.0, 0.0
+        self.wall_hits, self.contacts, self.repeats, self.crashed, self.wall0, self.prev = 0, [], 0, False, None, ""
+        self.mv_out, self.mv_end, self.low_since = None, None, None    # mover: time it came out, time it left
         self.pos, self.tilt, self.mem, self.path = None, 0.0, {"marks": []}, []
         self.state, self.limit, self.occ, self.trail, self.frame = "WAIT", 0.0, None, [], None
         self.events, self.t0, self.t_goal, self.t_open, self.goal_since = [], None, None, None, None
@@ -41,6 +47,7 @@ class Scenario(Node):
         if self.out:
             os.makedirs(self.out, exist_ok=True)
         self.door = self.create_publisher(Float64, "/door_cmd", 1)
+        self.mover = self.create_publisher(Float64, "/mover_cmd", 1)
         self.create_subscription(Odometry, "/odom", self.odom, 10)
         self.create_subscription(String, "/collision_marks", lambda m: setattr(self, "mem", json.loads(m.data)), 10)
         self.create_subscription(String, "/planner_state", self.planner, 10)
@@ -62,7 +69,7 @@ class Scenario(Node):
 
     def planner(self, m):
         d = json.loads(m.data)
-        self.state, self.limit = d["state"], d["limit"]
+        self.state, self.limit, self.legs = d["state"], d["limit"], d["legs"]
 
     def on_path(self, m):
         self.path = [(p.pose.position.x, p.pose.position.y) for p in m.poses]
@@ -72,6 +79,12 @@ class Scenario(Node):
                     m.info.origin.position.x, m.info.origin.position.y, m.info.resolution)
 
     def event(self, m):
+        c = self.pos + xyz(m.vector) * self.mem.get("cage_radius", 0.4)
+        self.repeats += any(np.linalg.norm(c - q) <= 0.5 for q in self.contacts)      # proposal Sec. 5
+        self.contacts.append(c)
+        walls = true_obstacles(dict(self.spec, panes=[], mover=None), False, False)
+        rest = true_obstacles(dict(self.spec, walls=[]), self.door_open(), self.mv_out is not None and self.mv_end is None)
+        self.wall_hits += is_phantom(c, rest, 0.2) and not is_phantom(c, walls, 0.2)      # clipped a visible wall
         self.events.append((self.now(), *(float(v) for v in self.pos)))
 
     def check_started(self):
@@ -84,6 +97,22 @@ class Scenario(Node):
     def door_open(self):
         return self.t_open is not None and self.now() > self.t_open + 2.0
 
+    def run_mover(self, t):
+        """Panel or pole: comes out when the drone passes, leaves 0.5 s after the first hit."""
+        m = self.spec["mover"]
+        if m is None:
+            return
+        d = np.hypot(self.pos[0] - m["x"], self.pos[1] - m["y"])
+        if self.mv_out is None and d < {"panel": 1.0}.get(m["kind"], 0.40):
+            self.mv_out = t
+        if self.mv_out is not None and self.mv_end is None:
+            hit = next((e[0] for e in self.events if e[0] >= self.mv_out - 0.1), None)
+            if (hit is not None and t > hit + 0.5) or t > self.mv_out + 3.0:
+                self.mv_end = t
+        out = self.mv_out is not None and self.mv_end is None
+        full = {"panel": 2 * m["half"] + 0.05}.get(m["kind"], 0.70)
+        self.mover.publish(Float64(data=full if out else 0.0))
+
     def tick(self):
         t = self.now()
         if self.pos is None or t <= 0:
@@ -92,24 +121,41 @@ class Scenario(Node):
             if self.state == "WAIT":
                 return
             self.t0 = self.last_t = t            # episode starts when the planner starts
+            self.wall0 = time.monotonic()
         dt, self.last_t = t - self.last_t, t
-        if self.spec["opens"] and self.events and t > self.events[0][0] + self.door_delay:
+        self.low_since = None if self.pos[2] > 0.35 else (self.low_since or t)
+        self.crashed |= self.tilt > 60.0 or (self.low_since is not None and t > self.low_since + 3.0)
+        if self.delay is not None and self.events and t > self.events[0][0] + self.delay:
             self.t_open = self.t_open or t
-            self.door.publish(Float64(data=self.spec["glass"][1] - self.spec["glass"][0]))
-        if self.t_goal is None:
-            self.blocked += dt * (self.state == "BLOCKED")
-            if self.door_open():                 # marks with no obstacle behind them any more
-                self.phantom += dt * sum(k["belief"] for k in self.mem["marks"])
-        if self.state == "GOAL" and self.t_goal is None:
+            p = next(p for p in self.spec["panes"] if p["opens"] is not None)
+            self.door.publish(Float64(data=p["y1"] - p["y0"] if p["axis"] == "y" else ROOM["height"]))
+        self.run_mover(t)
+        boxes = true_obstacles(self.spec, self.door_open(), self.mv_out is not None and (self.mv_end is None or t < self.mv_end + 1.5))
+        ghosts = [k for k in self.mem["marks"] if is_phantom(k["center"], boxes)]
+        for k in ghosts:                         # marks with no real obstacle behind them
+            v = self.mark_volume(k)
+            self.phantom += dt * v
+            self.phantom_w += dt * v * k["belief"]
+        if self.state == "BLOCKED":
+            self.blocked += dt
+            self.blocked_events += self.prev != "BLOCKED"
+            self.false_blocked += dt * bool(ghosts)
+        self.prev = self.state
+        if self.legs > 0 and self.t_goal is None:
             self.t_goal = t
         top = max(self.mem["marks"], key=lambda k: k["belief"], default=None)
         self.rows.append([round(t - self.t0, 2), *np.round(self.pos, 3), round(self.tilt, 1), self.state, self.limit,
                           len(self.events), len(self.mem["marks"]), top["belief"] if top else 0,
                           top["hits"] if top else 0, int(top["lethal"]) if top else 0, int(self.door_open())])
-        done = self.t_goal is not None and t > self.t_goal + 3.0
+        done = self.state == "GOAL" and t > self.t_goal + 3.0
         if done or t - self.t0 > self.duration:
             self.close()
             raise SystemExit
+
+    def mark_volume(self, k):
+        """Volume [m^3] of the 0.1 m voxels the contact patch covers."""
+        m = Mark(np.array(k["center"]), np.array(k["normal"]), k["cls"], 0.0)
+        return len(np.unique(np.floor(CollisionMemory().patch_points(m, 0.05) / 0.1), axis=0)) * 1e-3
 
     # ------------------------------------------------------------------ video
     def image(self, m):
@@ -148,9 +194,9 @@ class Scenario(Node):
             for r, c in np.argwhere(occ):
                 x, y = ox + c * res, oy + r * res
                 cv2.rectangle(img, self.px(x, y), self.px(x + res, y + res), (70, 70, 70), -1)
-        y0, y1 = self.spec["glass"]
-        if not self.door_open():                 # ground truth, drawn for the viewer only
-            cv2.line(img, self.px(ROOM["wall_x"] - 0.12, y0), self.px(ROOM["wall_x"] - 0.12, y1), (230, 190, 90), 2)
+        for p in self.spec["panes"]:             # ground truth, drawn for the viewer only
+            if p["opens"] is None or not self.door_open():
+                cv2.line(img, self.px(p["x"], p["y0"]), self.px(p["x"], p["y1"]), (230, 190, 90), 2)
         l = self.mem.get("cage_radius", 0.4)
         for k in self.mem["marks"]:
             n, c = np.array(k["normal"][:2]), np.array(k["center"][:2])
@@ -163,7 +209,7 @@ class Scenario(Node):
             cv2.line(img, self.px(*a), self.px(*b), (200, 120, 0), 2, cv2.LINE_AA)
         self.trail.append(self.px(*self.pos[:2]))
         cv2.polylines(img, [np.array(self.trail)], False, (150, 150, 150), 1, cv2.LINE_AA)
-        cv2.circle(img, self.px(*GOAL[:2]), 9, (60, 170, 60), -1, cv2.LINE_AA)
+        cv2.circle(img, self.px(*self.spec["goal"]), 9, (60, 170, 60), -1, cv2.LINE_AA)
         cv2.circle(img, self.px(*self.pos[:2]), int(0.4 * SCALE), (0, 110, 255), 2, cv2.LINE_AA)
         cv2.rectangle(img, (0, 0), (W, 24), (235, 235, 235), -1)
         if self.mem["marks"]:
@@ -172,7 +218,7 @@ class Scenario(Node):
                 "BLOCKS the way" if k["lethal"] else "passable")
         else:
             txt = "memory: empty"
-        if self.spec["opens"]:
+        if self.delay is not None:
             txt += "   | door " + ("OPEN" if self.door_open() else "closed")
         cv2.putText(img, txt, (8, 17), FONT, 0.45, (30, 30, 30), 1, cv2.LINE_AA)
         return img
@@ -188,7 +234,11 @@ class Scenario(Node):
         s = dict(scenario=self.name, label=self.label, memory=self.mem.get("mode"), goal_reached=self.t_goal is not None,
                  time_to_goal=rel(self.t_goal), collisions=len(self.events), hit_times=[rel(e[0]) for e in self.events],
                  door_opened_at=rel(self.t_open), blocked_time=round(self.blocked, 1),
-                 phantom_mark_seconds=round(self.phantom, 1), max_tilt_deg=round(self.max_tilt, 1),
+                 blocked_events=self.blocked_events, false_blocked_time=round(self.false_blocked, 1),
+                 phantom_m3s=round(self.phantom, 3), phantom_weighted_m3s=round(self.phantom_w, 3), legs=self.legs,
+                 repeats=self.repeats, wall_hits=self.wall_hits, crashed=bool(self.crashed), classes=[k["cls"] for k in self.mem["marks"]],
+                 seed=self.seed, rtf=None if self.wall0 is None else round((self.last_t - self.t0) / (time.monotonic() - self.wall0), 2),
+                 max_tilt_deg=round(self.max_tilt, 1),
                  episode_time=rel(self.last_t))
         self.get_logger().info("RESULT " + json.dumps(s))
         if self.out:

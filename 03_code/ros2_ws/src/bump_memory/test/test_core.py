@@ -3,6 +3,7 @@ import math
 import numpy as np
 import pytest
 
+from bump_memory.core import suite
 from bump_memory.core.grid import Grid, astar
 from bump_memory.core.memory import (INVISIBLE, UNSEEN, VISIBLE, CollisionMemory, MemoryParams,
                                      classify_contact)
@@ -136,3 +137,25 @@ def test_astar_soft_cost_detours_but_stays_reachable():
     assert astar(cost, blocked, (6, 5), (6, 35)) is not None
     blocked[5:8, 20] = True
     assert astar(cost, blocked, (6, 5), (6, 35)) is None
+
+
+# --- scenario suite (S1, S2)
+def test_suite_split_sizes_and_no_overlap():
+    for s, n in (("S1", (15, 6, 9)), ("S2", (10, 4, 6))):
+        parts = [suite.worlds(s, k) for k in ("train", "cal", "test")]
+        assert tuple(map(len, parts)) == n and len(set(sum(parts, []))) == sum(n)
+
+
+def test_suite_is_deterministic_and_s1_is_solvable_without_opening_glass():
+    for name in suite.worlds("S1", "train") + suite.worlds("S1", "cal") + suite.worlds("S1", "test"):
+        w = suite.spec(name)
+        assert w == suite.spec(name) and 1 <= len(w["panes"]) <= 4
+        for wall in w["walls"]:
+            glass = sum(abs(p["x"] + 0.12 - wall["x"]) < 1e-6 for p in w["panes"])
+            assert len(wall["openings"]) == glass + 1
+
+
+def test_phantom_needs_no_obstacle_nearby():
+    w = suite.spec("door")
+    assert not suite.is_phantom((3.9, 0.0), suite.true_obstacles(w, False, False))
+    assert suite.is_phantom((3.9, 0.0), suite.true_obstacles(w, True, False))

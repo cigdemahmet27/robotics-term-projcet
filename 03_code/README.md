@@ -21,6 +21,17 @@ Needs the course's pixi ROS 2 environment (`~/Desktop/ROS2_Ubuntu`; set `ROS_PIX
 
 In the video, red marks block the way and orange marks only add cost. Fading = falling belief. The glass is drawn for the viewer; the LiDAR does not see it.
 
+## E4 experiment (permanent vs. C2) ⚠️ running, no results yet
+
+Protocol and the rule for choosing τ: [`E4.md`](E4.md). Runs are headless and can be resumed.
+
+```bash
+./ros.sh python3 batch.py cal --split cal --memory c2 --tau 30,60,120,240,600 --seeds 1 -j 4
+./ros.sh python3 analyze.py cal                      # picks tau
+./ros.sh python3 batch.py e4 --split test --memory permanent,c2 --tau <tau> --seeds 1,2,3 -j 4
+./ros.sh python3 analyze.py e4                       # table, statistics, figure
+```
+
 ## What is where
 
 `ros2_ws/src/bump_memory/bump_memory/`
@@ -33,6 +44,7 @@ In the video, red marks block the way and orange marks only add cost. Fading = f
 | `oracle_detector.py` | Cage contact sensor → `/collision_event` (B2, the detector E4 uses) | ✅ |
 | `core/grid.py`, `voxel_planner.py` | 2D slice map + A* + follower. Stand-in for Egemen's 3D planner | ⚠️ temporary |
 | `sim_control.py`, `worlds.py` | Gazebo's own multicopter controller, caged quadrotor, demo worlds. **No PX4 yet** | ⚠️ temporary |
+| `core/suite.py` | S1/S2 world generator with the train/calibration/test split. Stand-in for Egemen's generators | ⚠️ temporary |
 | `scenario.py` | Opens the door, measures, records the video | ✅ |
 
 ## Connecting the other modules
@@ -47,4 +59,5 @@ In the video, red marks block the way and orange marks only add cost. Fading = f
 2. **`door` uses τ_invisible = 60 s** by default to keep the video short. The proposal's value is 600 s (`TAU=600 DURATION=480 ./demo.sh record door`).
 3. **Cage radius l = 0.40 m**, not 0.25 m: the propellers reach 0.36 m (open decision 1 in the project plan).
 4. **v_safe = 0.3 m/s is a placeholder** until E2 sets it.
-5. These are single demo episodes, not E4 results (E4 needs the S1/S2 test worlds and 3 seeds).
+5. The demo videos are single episodes, not E4 results.
+6. **E4 episodes last 300 s** and fly back and forth, not 60 s one way (reason in `E4.md`).
