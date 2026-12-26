@@ -23,7 +23,8 @@ Code: commit `65856bf`, run from a frozen copy. Simulator: Gazebo Harmonic with 
 3. **Reliable speed.** C1 detects at least 29 of 30 calibration contacts within 1 s at that speed.
 4. **`v_safe`.** Candidates: the lowest reliable speed (the proposal's rule) and 0.3 m/s (used so far), if reliable. Each flies the S1 and S2 calibration worlds with C1 + C2, 300 s. The choice is the highest share of worlds with the goal reached, then the fewest repeated contacts, then the most legs. This adds a step to the proposal, because a very low speed limit near marks can cost more than it protects.
 5. τ_invisible = 240 s stays as calibrated in E4 (with the older planner; not repeated).
-6. Test worlds are flown once. No parameter changes afterwards.
+6. **Invalid flights.** A flight with less than 95% of the expected IMU samples (or without odometry or commands) is flown again, whatever its result (`experiments/validate.py`). Added after 1 of 172 calibration flights had no IMU data, before any test flight.
+7. Test worlds are flown once. No parameter changes afterwards.
 
 ### Definitions
 
