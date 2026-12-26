@@ -1,11 +1,12 @@
-"""Launch the demo with detector:=oracle|b1|c1 and memory:=c2|permanent."""
+"""Launch the demo with detector:=oracle|b1|c1 and memory:=c2|permanent. Runs on Linux and Windows."""
 import os
+import sys
 import tempfile
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, ExecuteProcess, OpaqueFunction,
-                            RegisterEventHandler, TimerAction)
+                            RegisterEventHandler)
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.substitutions import LaunchConfiguration
@@ -18,6 +19,23 @@ ARGS = dict(detector="oracle", memory="c2", scenario="door", tau_invisible="600.
             v_safe="0.3", v_max="1.0", duration="120.0", out="", label="", gui="false",
             rviz="false", record="true", seed="0", patrol="false")
 
+WINDOWS = os.name == "nt"
+GZ = "gz.bat" if WINDOWS else "gz"
+# Waits until Gazebo publishes; gives up after 60 s, then the scenario's own watchdog reports it.
+WAIT_FOR_GAZEBO = f"""
+import subprocess, time
+end = time.monotonic() + 60
+for topic in ("/lidar/points", "/clock"):
+    while time.monotonic() < end:
+        try:
+            if subprocess.run(["{GZ}", "topic", "-e", "-n", "1", "-t", topic], timeout=4,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                break
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(0.3)
+"""
+
 
 def setup(ctx):
     a = {k: LaunchConfiguration(k).perform(ctx) for k in ARGS}
@@ -28,7 +46,7 @@ def setup(ctx):
     sdf.write(world(a["scenario"], seed, camera=record))
     sdf.close()
     gui = a["gui"] == "true"
-    gz = ["gz.bat", "sim", "-r", "-v", "1", "--seed", str(seed + 1)] + ([] if gui else ["-s", "--headless-rendering"]) + [sdf.name]
+    gz = [GZ, "sim", "-r", "-v", "1", "--seed", str(seed + 1)] + ([] if gui else ["-s", "--headless-rendering"]) + [sdf.name]
     sim = {"use_sim_time": True}
     label = a["label"] or ("C2 (ours): forgets" if a["memory"] == "c2" else "Air Bumper: permanent memory")
 
@@ -39,44 +57,22 @@ def setup(ctx):
                 duration=float(a["duration"]), out=a["out"], record=record)
     # Start the bridge only when Gazebo is publishing: started together, the bridge sometimes
     # never receives /clock, and then no node with sim time runs.
-    detector_package = "bump_memory" if a["detector"] == "oracle" else "collision_detection"
-    detector_executable = {
-        "oracle": "oracle_detector",
-        "b1": "b1_detector",
-        "c1": "c1_detector",
-    }.get(a["detector"])
-    if detector_executable is None:
+    ready = ExecuteProcess(cmd=[sys.executable, "-c", WAIT_FOR_GAZEBO], output="log")
+    package = {"oracle": "bump_memory", "b1": "collision_detection", "c1": "collision_detection"}.get(a["detector"])
+    if package is None:
         raise ValueError("detector must be oracle, b1, or c1")
-
-    detector_action = Node(
-        package=detector_package,
-        executable=detector_executable,
-        output="screen",
-        parameters=[sim],
-    )
-    if detector_package == "collision_detection":
-        detector_path = os.path.join(
-            get_package_prefix(detector_package),
-            "lib",
-            detector_package,
-            detector_executable + ".exe",
-        )
-        detector_action = ExecuteProcess(
-            cmd=[
-                os.environ.get("ComSpec", "cmd.exe"),
-                "/c",
-                detector_path,
-                "--ros-args",
-                "-p",
-                "use_sim_time:=true",
-            ],
-            output="screen",
-        )
+    executable = a["detector"] + "_detector"
+    if WINDOWS and package == "collision_detection":
+        exe = os.path.join(get_package_prefix(package), "lib", package, executable + ".exe")
+        detector = ExecuteProcess(cmd=[os.environ.get("ComSpec", "cmd.exe"), "/c", exe, "--ros-args", "-p", "use_sim_time:=true"],
+                                  output="screen")
+    else:
+        detector = Node(package=package, executable=executable, output="screen", parameters=[sim])
 
     acts = [
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="log",
              parameters=[{"config_file": os.path.join(share, "config", "bridge.yaml")}, sim]),
-        detector_action,
+        detector,
         node("collision_memory", mode=a["memory"], tau_invisible=float(a["tau_invisible"]), v_safe=float(a["v_safe"])),
         node("reaction"), node("voxel_planner", v_max=float(a["v_max"]), goal=list(w["goal"]),
                                 home=list(start_pose(w, seed)), patrol=a["patrol"] == "true"), node("sim_control"), scen,
@@ -86,7 +82,7 @@ def setup(ctx):
         acts.append(Node(package="rviz2", executable="rviz2", output="log", parameters=[sim],
                          arguments=["-d", os.path.join(share, "config", "demo.rviz")]))
     return [ExecuteProcess(cmd=gz, output="log"),
-            TimerAction(period=3.0, actions=acts)]
+            ready, RegisterEventHandler(OnProcessExit(target_action=ready, on_exit=acts))]
 
 
 def generate_launch_description():
