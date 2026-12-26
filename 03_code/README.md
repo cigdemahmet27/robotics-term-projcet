@@ -14,6 +14,18 @@ Needs the course's pixi ROS 2 environment (`~/Desktop/ROS2_Ubuntu`; set `ROS_PIX
 ./demo.sh live c2 door         # live, with Gazebo and RViz windows (also: live permanent door)
 ```
 
+The demo detector can be selected explicitly:
+
+```bash
+ros2 launch bump_memory demo.launch.py detector:=oracle memory:=permanent
+ros2 launch bump_memory demo.launch.py detector:=b1 memory:=permanent
+ros2 launch bump_memory demo.launch.py detector:=c1 memory:=c2
+```
+
+`oracle` is the ground-truth detector used for E4. `b1` and `c1` consume the
+shared `/imu`, `/odom`, and `/cmd_vel` interface and publish
+`/collision_event` for the recovery and memory nodes.
+
 | Scenario | What happens | What it shows |
 |---|---|---|
 | `door` | The only way is a closed glass door. It opens 30 s after the first hit | L4: the permanent mark blocks the goal forever; C2 forgets and flies through |
