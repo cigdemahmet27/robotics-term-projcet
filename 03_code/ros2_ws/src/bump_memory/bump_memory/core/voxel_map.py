@@ -1,14 +1,19 @@
 """3D local voxel occupancy map (0.1 m) with 3D Euclidean Distance Transform (proposal Table I).
 
-Pure NumPy/SciPy module (no ROS dependency) used by VoxelPlanner. Maintains a 3D
+Pure NumPy/OpenCV module (no ROS dependency) used by VoxelPlanner. Maintains a 3D
 log-odds grid over [xmin, xmax] x [ymin, ymax] x [zmin, zmax], performs vectorized
 3D raycasting, computes 3D EDT + gradient, and projects a flight-corridor horizontal
 slice for 2D/3D A* and `/lidar_map` visualization.
 """
 import math
 
+import cv2
 import numpy as np
-from scipy.ndimage import distance_transform_edt
+
+
+def _edt_2d(occ):
+    """Exact 2D distance [cells] to the nearest occupied cell (at least one must be occupied)."""
+    return cv2.distanceTransform((~occ).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
 
 
 class VoxelMap3D:
@@ -87,7 +92,12 @@ class VoxelMap3D:
         occ = self.occupied if occ is None else occ
         if not occ.any():
             return np.full(self.shape, np.inf, dtype=np.float32)
-        return distance_transform_edt(~occ).astype(np.float32) * self.res
+        # Exact 3D EDT from the 2D ones: d(z)^2 = min over layers k of d2D_k^2 + (z - k)^2
+        layers = np.flatnonzero(occ.any(axis=(1, 2)))
+        sq = np.stack([_edt_2d(occ[k]) ** 2 for k in layers])
+        z = np.arange(self.nz, dtype=np.float32)
+        d2 = np.stack([(sq + ((zi - layers) ** 2)[:, None, None]).min(axis=0) for zi in z])
+        return np.sqrt(d2).astype(np.float32) * self.res
 
     def distance_and_gradient(self, xyz):
         """3D clearance D(p) [m] and gradient G(p) = [dD/dx, dD/dy, dD/dz]."""
@@ -110,4 +120,4 @@ class VoxelMap3D:
         """2D EDT [m] on a projected flight-corridor occupancy slice."""
         if not occ_2d.any():
             return np.full(self.shape_2d, np.inf, dtype=np.float32)
-        return distance_transform_edt(~occ_2d).astype(np.float32) * self.res
+        return _edt_2d(occ_2d).astype(np.float32) * self.res

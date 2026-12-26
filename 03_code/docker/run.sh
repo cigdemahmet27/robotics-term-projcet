@@ -35,8 +35,14 @@ DOCKER_ARGS=(
     -v "${REPO_ROOT}:/workspace:rw"
 )
 
-# Pass Intel / AMD DRI device + its host groups so non-root OpenGL works
-if [ -d /dev/dri ]; then
+# NVIDIA GPU: pass only that one. Gazebo crashes at start if the container sees only the Intel GPU
+# of such a laptop, or both. NO_NVIDIA=1 ./run.sh skips this.
+if [ -z "${NO_NVIDIA:-}" ] && command -v nvidia-smi >/dev/null 2>&1 \
+        && [[ "$(docker info --format '{{json .Runtimes}}' 2>/dev/null)" == *nvidia* ]]; then
+    DOCKER_ARGS+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all
+                  -e __NV_PRIME_RENDER_OFFLOAD=1 -e __GLX_VENDOR_LIBRARY_NAME=nvidia)
+# Intel / AMD: DRI device + its host groups so non-root OpenGL works
+elif [ -d /dev/dri ]; then
     DOCKER_ARGS+=(--device /dev/dri:/dev/dri)
     for dev in /dev/dri/card* /dev/dri/renderD*; do
         if [ -e "$dev" ]; then
