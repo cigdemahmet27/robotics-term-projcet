@@ -1,26 +1,30 @@
 {
   "method": "split_conformal_collision_free",
   "calibration_flights": [
-    "S3-00_permanent_s1",
-    "S3-01_permanent_s1",
-    "S3-02_permanent_s1",
-    "S3-03_permanent_s1"
+    "S3-10_permanent_s1",
+    "S3-10_permanent_s2",
+    "S3-11_permanent_s1",
+    "S3-11_permanent_s2",
+    "S3-12_permanent_s1",
+    "S3-12_permanent_s2",
+    "S3-13_permanent_s1",
+    "S3-13_permanent_s2"
   ],
   "response_gain": 2.0,
   "fitted_response_gain": 0.0,
   "response_gain_warning": "collision-free command/odometry data did not identify a positive instantaneous response gain; retained the provisional gain 2.0",
-  "duration_seconds": 363.308,
+  "duration_seconds": 1458.272,
   "thresholds": {
     "impact": {
-      "threshold": 1.9999914456550432,
-      "alpha": 1.2615807296658361e-05,
-      "samples": 39997,
+      "threshold": 13.070488653359174,
+      "alpha": 9.521914077946553e-06,
+      "samples": 212707,
       "target_false_alarms_per_hour": 5.0
     },
     "stall": {
-      "threshold": 1.9049335522739292,
-      "alpha": 2.255800813386731e-05,
-      "samples": 89475,
+      "threshold": 5.128501626902222,
+      "alpha": 2.2406976151008985e-05,
+      "samples": 361562,
       "target_false_alarms_per_hour": 20.0
     }
   }

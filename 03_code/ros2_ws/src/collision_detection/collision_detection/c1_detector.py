@@ -2,7 +2,7 @@
 
 from collections import deque
 from dataclasses import dataclass
-from math import exp, sqrt
+from math import sqrt
 from typing import Deque, Optional, Sequence, Tuple
 
 import rclpy
@@ -21,13 +21,6 @@ Vector = Tuple[float, float, float]
 
 def _norm(vector: Sequence[float]) -> float:
     return sqrt(sum(float(value) * float(value) for value in vector))
-
-
-def _sigmoid(value: float) -> float:
-    if value >= 0.0:
-        return 1.0 / (1.0 + exp(-value))
-    exp_value = exp(value)
-    return exp_value / (1.0 + exp_value)
 
 
 def _unit(vector: Sequence[float]) -> Vector:
@@ -153,7 +146,6 @@ class C1Detector:
             jerk / self.jerk_scale,
             angular_rate / self.angular_rate_scale,
         )
-        impact_score = _sigmoid(impact_score - 1.0) * 2.0
         self._impact_history.append((timestamp, impact_score, residual))
         self._trim(self._impact_history, timestamp, self.impact_window_seconds)
 
@@ -190,7 +182,6 @@ class C1Detector:
             velocity_deficit / self.velocity_deficit_scale,
             tracking_growth / self.tracking_growth_scale,
         )
-        stall_score = _sigmoid(stall_score - 1.0) * 2.0
         self._stall_history.append((timestamp, stall_score, residual))
         self._trim(self._stall_history, timestamp, self.stall_window_seconds)
 

@@ -1,14 +1,14 @@
 {
   "configuration": {
     "response_gain": 2.0,
-    "impact_threshold": 1.9999914456550432,
-    "stall_threshold": 1.9049335522739292
+    "impact_threshold": 13.070488653359174,
+    "stall_threshold": 5.128501626902222
   },
   "flights": [
     {
-      "name": "S3-00_permanent_s1",
+      "name": "S3-10_permanent_s1",
       "scenario_group": "S3",
-      "duration": 89.244,
+      "duration": 180.504,
       "events": 0,
       "speed": null,
       "angle_deg": null,
@@ -26,9 +26,9 @@
       }
     },
     {
-      "name": "S3-01_permanent_s1",
+      "name": "S3-10_permanent_s2",
       "scenario_group": "S3",
-      "duration": 90.48,
+      "duration": 183.632,
       "events": 0,
       "speed": null,
       "angle_deg": null,
@@ -46,29 +46,9 @@
       }
     },
     {
-      "name": "S3-02_permanent_s1",
+      "name": "S3-11_permanent_s1",
       "scenario_group": "S3",
-      "duration": 90.33200000000001,
-      "events": 0,
-      "speed": null,
-      "angle_deg": null,
-      "B1": {
-        "detected": 0,
-        "events": 0,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      },
-      "C1": {
-        "detected": 0,
-        "events": 0,
-        "false_alarms": 1,
-        "latency_mean_seconds": null
-      }
-    },
-    {
-      "name": "S3-03_permanent_s1",
-      "scenario_group": "S3",
-      "duration": 90.52,
+      "duration": 180.29600000000002,
       "events": 0,
       "speed": null,
       "angle_deg": null,
@@ -86,32 +66,132 @@
       }
     },
     {
-      "name": "S4-00_permanent_s1",
+      "name": "S3-11_permanent_s2",
+      "scenario_group": "S3",
+      "duration": 180.85199999999998,
+      "events": 0,
+      "speed": null,
+      "angle_deg": null,
+      "B1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      }
+    },
+    {
+      "name": "S3-12_permanent_s1",
+      "scenario_group": "S3",
+      "duration": 181.536,
+      "events": 0,
+      "speed": null,
+      "angle_deg": null,
+      "B1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 2,
+        "latency_mean_seconds": null
+      }
+    },
+    {
+      "name": "S3-12_permanent_s2",
+      "scenario_group": "S3",
+      "duration": 180.55200000000002,
+      "events": 0,
+      "speed": null,
+      "angle_deg": null,
+      "B1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 2,
+        "latency_mean_seconds": null
+      }
+    },
+    {
+      "name": "S3-13_permanent_s1",
+      "scenario_group": "S3",
+      "duration": 180.644,
+      "events": 0,
+      "speed": null,
+      "angle_deg": null,
+      "B1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      }
+    },
+    {
+      "name": "S3-13_permanent_s2",
+      "scenario_group": "S3",
+      "duration": 181.916,
+      "events": 0,
+      "speed": null,
+      "angle_deg": null,
+      "B1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 0,
+        "events": 0,
+        "false_alarms": 2,
+        "latency_mean_seconds": null
+      }
+    },
+    {
+      "name": "S4-15_permanent_s1",
       "scenario_group": "S4",
-      "duration": 25.836,
+      "duration": 23.252,
       "events": 1,
       "speed": 0.1,
       "angle_deg": 0.0,
       "B1": {
-        "detected": 0,
+        "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": null
+        "latency_mean_seconds": 0.0
       },
       "C1": {
-        "detected": 0,
+        "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": null
+        "latency_mean_seconds": 0.003999999999997783
       }
     },
     {
-      "name": "S4-01_permanent_s1",
+      "name": "S4-15_permanent_s2",
       "scenario_group": "S4",
-      "duration": 21.16,
+      "duration": 24.607999999999997,
       "events": 1,
       "speed": 0.1,
-      "angle_deg": 30.0,
+      "angle_deg": 0.0,
       "B1": {
         "detected": 1,
         "events": 1,
@@ -122,13 +202,53 @@
         "detected": 1,
         "events": 1,
         "false_alarms": 0,
+        "latency_mean_seconds": 0.003999999999997783
+      }
+    },
+    {
+      "name": "S4-16_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 22.048000000000002,
+      "events": 1,
+      "speed": 0.1,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 0,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
         "latency_mean_seconds": 0.0
       }
     },
     {
-      "name": "S4-02_permanent_s1",
+      "name": "S4-16_permanent_s2",
       "scenario_group": "S4",
-      "duration": 20.616,
+      "duration": 23.7,
+      "events": 1,
+      "speed": 0.1,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 0,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-17_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 21.256,
       "events": 1,
       "speed": 0.1,
       "angle_deg": 45.0,
@@ -146,9 +266,29 @@
       }
     },
     {
-      "name": "S4-03_permanent_s1",
+      "name": "S4-17_permanent_s2",
       "scenario_group": "S4",
-      "duration": 12.86,
+      "duration": 21.34,
+      "events": 1,
+      "speed": 0.1,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 0,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": null
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.003999999999997783
+      }
+    },
+    {
+      "name": "S4-18_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 15.228,
       "events": 1,
       "speed": 0.2,
       "angle_deg": 0.0,
@@ -156,39 +296,79 @@
         "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.010000000000001563
+        "latency_mean_seconds": 0.0
       },
       "C1": {
         "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.014000000000001123
+        "latency_mean_seconds": 0.003999999999997783
       }
     },
     {
-      "name": "S4-04_permanent_s1",
+      "name": "S4-18_permanent_s2",
       "scenario_group": "S4",
-      "duration": 12.936,
+      "duration": 16.276,
+      "events": 1,
+      "speed": 0.2,
+      "angle_deg": 0.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-19_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 13.152000000000001,
       "events": 1,
       "speed": 0.2,
       "angle_deg": 30.0,
       "B1": {
-        "detected": 0,
+        "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": null
+        "latency_mean_seconds": 0.0
       },
       "C1": {
-        "detected": 0,
+        "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": null
+        "latency_mean_seconds": 0.0
       }
     },
     {
-      "name": "S4-05_permanent_s1",
+      "name": "S4-19_permanent_s2",
       "scenario_group": "S4",
-      "duration": 15.136,
+      "duration": 13.616,
+      "events": 1,
+      "speed": 0.2,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.008000000000000895
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-20_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 13.904000000000002,
       "events": 1,
       "speed": 0.2,
       "angle_deg": 45.0,
@@ -202,13 +382,33 @@
         "detected": 1,
         "events": 1,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.0
+        "latency_mean_seconds": 0.007999999999999119
       }
     },
     {
-      "name": "S4-06_permanent_s1",
+      "name": "S4-20_permanent_s2",
       "scenario_group": "S4",
-      "duration": 10.404,
+      "duration": 14.236,
+      "events": 1,
+      "speed": 0.2,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.007999999999999119
+      }
+    },
+    {
+      "name": "S4-21_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 11.48,
       "events": 1,
       "speed": 0.3,
       "angle_deg": 0.0,
@@ -226,92 +426,12 @@
       }
     },
     {
-      "name": "S4-07_permanent_s1",
+      "name": "S4-21_permanent_s2",
       "scenario_group": "S4",
-      "duration": 10.82,
+      "duration": 12.796,
       "events": 1,
       "speed": 0.3,
-      "angle_deg": 30.0,
-      "B1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      },
-      "C1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      }
-    },
-    {
-      "name": "S4-08_permanent_s1",
-      "scenario_group": "S4",
-      "duration": 11.16,
-      "events": 1,
-      "speed": 0.3,
-      "angle_deg": 45.0,
-      "B1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      },
-      "C1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      }
-    },
-    {
-      "name": "S4-09_permanent_s1",
-      "scenario_group": "S4",
-      "duration": 9.495999999999999,
-      "events": 1,
-      "speed": 0.5,
       "angle_deg": 0.0,
-      "B1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      },
-      "C1": {
-        "detected": 0,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": null
-      }
-    },
-    {
-      "name": "S4-10_permanent_s1",
-      "scenario_group": "S4",
-      "duration": 9.056,
-      "events": 1,
-      "speed": 0.5,
-      "angle_deg": 30.0,
-      "B1": {
-        "detected": 1,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": 0.0
-      },
-      "C1": {
-        "detected": 1,
-        "events": 1,
-        "false_alarms": 0,
-        "latency_mean_seconds": 0.0
-      }
-    },
-    {
-      "name": "S4-11_permanent_s1",
-      "scenario_group": "S4",
-      "duration": 8.508000000000001,
-      "events": 1,
-      "speed": 0.5,
-      "angle_deg": 45.0,
       "B1": {
         "detected": 1,
         "events": 1,
@@ -326,9 +446,209 @@
       }
     },
     {
-      "name": "S4-12_permanent_s1",
+      "name": "S4-22_permanent_s1",
       "scenario_group": "S4",
-      "duration": 7.34,
+      "duration": 11.408000000000001,
+      "events": 1,
+      "speed": 0.3,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-22_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 10.924,
+      "events": 1,
+      "speed": 0.3,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-23_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 10.648,
+      "events": 1,
+      "speed": 0.3,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-23_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 10.864,
+      "events": 1,
+      "speed": 0.3,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-24_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 9.796,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 0.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-24_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 9.116,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 0.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-25_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 9.116,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-25_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 9.356,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-26_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 9.84,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-26_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 11.636,
+      "events": 1,
+      "speed": 0.5,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 1,
+        "events": 1,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-27_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 7.128,
       "events": 2,
       "speed": 1.0,
       "angle_deg": 0.0,
@@ -336,39 +656,99 @@
         "detected": 2,
         "events": 2,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.007000000000000561
+        "latency_mean_seconds": 0.0
       },
       "C1": {
         "detected": 2,
         "events": 2,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.009000000000000341
+        "latency_mean_seconds": 0.0
       }
     },
     {
-      "name": "S4-13_permanent_s1",
+      "name": "S4-27_permanent_s2",
       "scenario_group": "S4",
-      "duration": 7.4399999999999995,
+      "duration": 7.524,
       "events": 2,
       "speed": 1.0,
-      "angle_deg": 30.0,
+      "angle_deg": 0.0,
       "B1": {
-        "detected": 1,
+        "detected": 2,
         "events": 2,
         "false_alarms": 0,
         "latency_mean_seconds": 0.0
       },
       "C1": {
-        "detected": 1,
+        "detected": 2,
         "events": 2,
         "false_alarms": 0,
-        "latency_mean_seconds": 0.0039999999999995595
+        "latency_mean_seconds": 0.0
       }
     },
     {
-      "name": "S4-14_permanent_s1",
+      "name": "S4-28_permanent_s1",
       "scenario_group": "S4",
-      "duration": 7.063999999999999,
+      "duration": 7.651999999999999,
+      "events": 2,
+      "speed": 1.0,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-28_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 7.963999999999999,
+      "events": 2,
+      "speed": 1.0,
+      "angle_deg": 30.0,
+      "B1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      }
+    },
+    {
+      "name": "S4-29_permanent_s1",
+      "scenario_group": "S4",
+      "duration": 6.636000000000001,
+      "events": 2,
+      "speed": 1.0,
+      "angle_deg": 45.0,
+      "B1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0
+      },
+      "C1": {
+        "detected": 2,
+        "events": 2,
+        "false_alarms": 0,
+        "latency_mean_seconds": 0.0019999999999997797
+      }
+    },
+    {
+      "name": "S4-29_permanent_s2",
+      "scenario_group": "S4",
+      "duration": 7.412000000000001,
       "events": 2,
       "speed": 1.0,
       "angle_deg": 45.0,
@@ -386,7 +766,7 @@
       }
     }
   ],
-  "duration_seconds": 550.408,
+  "duration_seconds": 1843.844,
   "E1": {
     "detectors": {
       "B1": {
@@ -400,8 +780,8 @@
         "detected": 0,
         "events": 0,
         "TPR": null,
-        "false_alarms": 1,
-        "false_alarms_per_hour": 9.984025559105431
+        "false_alarms": 6,
+        "false_alarms_per_hour": 14.897250353809696
       }
     }
   },
@@ -411,18 +791,16 @@
       "angle_deg": 0.0,
       "detectors": {
         "B1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.003999999999997783
         }
       }
     },
@@ -431,14 +809,15 @@
       "angle_deg": 30.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
-          "TPR": 1.0,
-          "latency_mean_seconds": 0.0
+          "detected": 0,
+          "events": 2,
+          "latencies": [],
+          "TPR": 0.0,
+          "latency_mean_seconds": null
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         }
@@ -450,14 +829,14 @@
       "detectors": {
         "B1": {
           "detected": 0,
-          "events": 1,
+          "events": 2,
           "latencies": [],
           "TPR": 0.0,
           "latency_mean_seconds": null
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.003999999999997783
         }
@@ -468,16 +847,16 @@
       "angle_deg": 0.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.010000000000001563
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.014000000000001123
+          "latency_mean_seconds": 0.0019999999999988916
         }
       }
     },
@@ -486,18 +865,16 @@
       "angle_deg": 30.0,
       "detectors": {
         "B1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.004000000000000448
         },
         "C1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -506,16 +883,16 @@
       "angle_deg": 45.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.0
+          "latency_mean_seconds": 0.007999999999999119
         }
       }
     },
@@ -524,16 +901,16 @@
       "angle_deg": 0.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.0
+          "latency_mean_seconds": 0.0019999999999997797
         }
       }
     },
@@ -542,18 +919,16 @@
       "angle_deg": 30.0,
       "detectors": {
         "B1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -562,18 +937,16 @@
       "angle_deg": 45.0,
       "detectors": {
         "B1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -582,18 +955,16 @@
       "angle_deg": 0.0,
       "detectors": {
         "B1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 0,
-          "events": 1,
-          "latencies": [],
-          "TPR": 0.0,
-          "latency_mean_seconds": null
+          "detected": 2,
+          "events": 2,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -602,14 +973,14 @@
       "angle_deg": 30.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         }
@@ -620,16 +991,16 @@
       "angle_deg": 45.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 1,
+          "detected": 2,
+          "events": 2,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.0039999999999995595
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -638,16 +1009,16 @@
       "angle_deg": 0.0,
       "detectors": {
         "B1": {
-          "detected": 2,
-          "events": 2,
+          "detected": 4,
+          "events": 4,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.007000000000000561
+          "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 2,
-          "events": 2,
+          "detected": 4,
+          "events": 4,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.009000000000000341
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -656,16 +1027,16 @@
       "angle_deg": 30.0,
       "detectors": {
         "B1": {
-          "detected": 1,
-          "events": 2,
-          "TPR": 0.5,
+          "detected": 4,
+          "events": 4,
+          "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 1,
-          "events": 2,
-          "TPR": 0.5,
-          "latency_mean_seconds": 0.0039999999999995595
+          "detected": 4,
+          "events": 4,
+          "TPR": 1.0,
+          "latency_mean_seconds": 0.0
         }
       }
     },
@@ -674,16 +1045,16 @@
       "angle_deg": 45.0,
       "detectors": {
         "B1": {
-          "detected": 2,
-          "events": 2,
+          "detected": 4,
+          "events": 4,
           "TPR": 1.0,
           "latency_mean_seconds": 0.0
         },
         "C1": {
-          "detected": 2,
-          "events": 2,
+          "detected": 4,
+          "events": 4,
           "TPR": 1.0,
-          "latency_mean_seconds": 0.0
+          "latency_mean_seconds": 0.0009999999999998899
         }
       }
     }
@@ -691,11 +1062,11 @@
   "E3": {
     "B1": {
       "false_alarms": 0,
-      "duration_hours": 0.10016000000000001,
+      "duration_hours": 0.4027588888888889,
       "false_alarms_per_hour": 0.0,
       "exact_poisson_95_ci_per_hour": [
         0.0,
-        36.82986675433242
+        9.159026792160024
       ],
       "targets_per_hour": [
         5,
@@ -703,12 +1074,12 @@
       ]
     },
     "C1": {
-      "false_alarms": 1,
-      "duration_hours": 0.10016000000000001,
-      "false_alarms_per_hour": 9.984025559105431,
+      "false_alarms": 6,
+      "duration_hours": 0.4027588888888889,
+      "false_alarms_per_hour": 14.897250353809696,
       "exact_poisson_95_ci_per_hour": [
-        0.25277364201567365,
-        55.62743002135481
+        5.467028324478019,
+        32.42504233375584
       ],
       "targets_per_hour": [
         5,
