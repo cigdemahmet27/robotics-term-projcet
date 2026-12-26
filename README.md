@@ -14,6 +14,7 @@
 | 06.12.2026 | ✅ Round-2 revision written (core/additional split, Tables I–V cited, low-speed detection); merged with Cumali's draft; Egemen's review pending |
 | TBA | Round-2 (revised) proposal submission |
 | **30.12.2026** | Project presentation |
+| ⚠️ date not announced | Report (5–8 pages), video (max 7 min), slides, code → [`00_course/final_deliverables.md`](00_course/final_deliverables.md) |
 
 ---
 
@@ -28,6 +29,7 @@
 | 5 | [`04_proposal/TA_Feedback_Round1.md`](04_proposal/TA_Feedback_Round1.md) | ⚠️ TA feedback to address in round 2 |
 | 6 | [`05_plan/Project_Plan.md`](05_plan/Project_Plan.md) | ⭐ Plan from the proposal to the presentation: who builds what, timeline, demos |
 | 7 | [`02_baseline_code/README.md`](02_baseline_code/README.md) | The original Air Bumper code: where each part of the paper is, and how the code differs from it |
+| 8 | [`06_report/README.md`](06_report/README.md) | ⭐ Final report template: who writes which section |
 | — | [`GLOSSARY.md`](GLOSSARY.md) | Any unknown term, explained simply |
 
 ## 📁 Folder structure

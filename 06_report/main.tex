@@ -1,0 +1,277 @@
+% Final report, YZV406E Robotics. IEEE conference template, 5-8 pages.
+% Red [TODO name: ...] = still to write. None may be left in the submitted version.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+
+\newif\iftodos
+\todostrue            % \todosfalse hides the notes
+\newcommand{\todo}[2]{\iftodos{\color{red}[\textbf{TODO #1:} #2]}\fi}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{Calibrated collision detection and selective memory for aerial robots among invisible obstacles}
+
+\author{\IEEEauthorblockN{Egemen Çevik}
+\IEEEauthorblockA{\textit{Istanbul Technical University}\\150220012}
+\and
+\IEEEauthorblockN{Cumali Sarı}
+\IEEEauthorblockA{\textit{Istanbul Technical University}\\150230038}
+\and
+\IEEEauthorblockN{Ahmet Enes Çiğdem}
+\IEEEauthorblockA{\textit{Istanbul Technical University}\\150220079}}
+
+\maketitle
+
+\begin{abstract}
+\todo{all}{Write last, 150--200 words: problem (LiDAR cannot see glass), gap in Air Bumper (fixed threshold, permanent marks), our two contributions, main numbers, main limitation.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+aerial robots, collision detection, failure recovery, collision memory, conformal calibration
+\end{IEEEkeywords}
+
+%==================================================================
+\section{Project Description}
+
+Micro aerial vehicles (MAVs) use LiDAR to navigate indoor spaces. Glass walls, doors and windows let laser beams pass through, so the map shows free space and the planner directs the vehicle into the obstacle. Obstacles can also enter from above or below the LiDAR's limited vertical field of view. Perception alone cannot prevent these collisions: the MAV must detect the contact, recover from it and remember the obstacle.
+
+Air Bumper~\cite{airbumper} does this with a caged MAV that uses its IMU as the collision sensor. We address two of its weaknesses. First, it declares a collision when acceleration exceeds a fixed, hand-tuned threshold, so its false-alarm rate is unknown and gentle contacts can be missed. Second, every collision mark is permanent. When a door opens or an object is removed, the mark remains as a phantom wall that can make the goal unreachable.
+
+Our project has two parts:
+\begin{itemize}
+\item \textbf{C1, calibrated detection:} a collision detector on the IMU residual whose threshold is calibrated to a target false-alarm rate.
+\item \textbf{C2, selective memory:} a collision memory that uses LiDAR evidence and decaying belief to keep glass and forget transient obstacles.
+\end{itemize}
+
+\todo{all}{Overview figure of the pipeline: detect, estimate, recover, remember, replan. Mark C1 and C2. End with one sentence on the main result.}
+
+%==================================================================
+\section{Related Work}
+
+\textbf{Collision-aware MAV navigation.} Air Bumper~\cite{airbumper,airbumpercode} detects collisions from IMU acceleration, estimates the contact point on a spherical cage, retreats, and adds the contact to a volumetric map that LiDAR never clears. Ye \emph{et al.}~\cite{whisker} navigate small drones with whisker-based touch. Ren \emph{et al.}~\cite{lidarsurvey} survey LiDAR-based aerial vehicles.
+
+\textbf{Failure prediction and contact feedback in planning.} Mohammad \emph{et al.}~\cite{gp} predict planner failures from LiDAR geometry before they occur. Interactive-FAR~\cite{ifar} adapts edge costs online from contact with movable obstacles. Both assume that LiDAR detects every obstacle, which fails with glass.
+
+\textbf{Collision detection and calibration.} Model-based residuals are a standard tool for detecting collisions on manipulators~\cite{haddadin}. Conformal prediction~\cite{vovk,angelopoulos} sets thresholds with finite-sample guarantees under exchangeability.
+
+\todo{Cumali}{Add 2--4 papers on IMU-based or proprioceptive collision detection for MAVs.}
+\todo{Ahmet}{Add 2--4 papers on glass detection, dynamic maps or map decay. End with the gap: what none of them does.}
+
+%==================================================================
+\section{Problem Definition}
+
+An MAV with position $\mathbf{p}(t)\in\mathbb{R}^3$ and cage radius $l$ must fly from a start to a goal $\mathbf{g}$ in a space with obstacles $\mathcal{O}(t)$. The LiDAR observes only a subset $\mathcal{O}_v(t)\subseteq\mathcal{O}(t)$. The remaining obstacles are known only through contact, and $\mathcal{O}(t)$ can change over time.
+
+\textbf{Detection.} From IMU measurements $\mathbf{a}(t)$ and the commanded setpoints, decide at each step whether a contact is occurring and estimate the unit direction $\hat{\mathbf{C}}$ to it. The goal is to maximize the true-positive rate subject to a chosen limit on false alarms per hour. \todo{Cumali}{State this formally with the notation of the C1 section.}
+
+\textbf{Memory.} Given contacts $\{(\mathbf{c}_k,\hat{\mathbf{C}}_k,t_k)\}$ and LiDAR scans, maintain marks that change the planner's costs so that the goal stays reachable whenever a free path exists, with few repeated collisions with obstacles that are still present. A mark is a \emph{phantom} when no obstacle remains at its position.
+
+We ask four research questions:
+\begin{itemize}
+\item \textbf{RQ1 (detection):} Does C1 achieve a higher true-positive rate than the fixed threshold at the same false-alarm rate, and down to which impact speed?
+\item \textbf{RQ2 (estimation):} How much does the residual reduce direction error?
+\item \textbf{RQ3 (memory):} Does C2 avoid phantom-wall failures, and how many repeated collisions does it add?
+\item \textbf{RQ4 (system):} Does the full system improve mission success?
+\end{itemize}
+
+%==================================================================
+\section{Methodology}
+
+\subsection{System overview and simulation}
+The system is a set of ROS~2~\cite{ros2} nodes in Gazebo~\cite{gazebo}. Glass has collision geometry and a visual that the simulated LiDAR masks out, so beams pass through while physics registers the contact. A contact sensor on the cage provides the ground truth.
+
+\todo{Egemen}{Final vehicle, controller (PX4~\cite{px4} or the Gazebo controller), sensors with rates and noise, voxel map with EDT~\cite{edt}, and planner. Describe only what was actually used. Add a node diagram.}
+
+\subsection{Baseline detection (B1)}
+\todo{Cumali}{Air Bumper detector as reimplemented: per-axis threshold $a^*$, window $N$, re-tuned threshold.}
+
+\subsection{C1: calibrated collision detection}
+\todo{Cumali}{Residual $\mathbf{r}=\mathbf{a}_{\mathrm{IMU}}-\hat{\mathbf{a}}$ and response model; impact and stall channels with features; conformal threshold and the false-alarm bound; residual-based direction.}
+
+\subsection{Recovery}
+After a detection the MAV moves to a recovery position, following Air Bumper~\cite{airbumper}:
+\begin{equation}
+\mathbf{p}_r=\mathbf{p}+2l\left(w\,\frac{\mathbf{G}}{\|\mathbf{G}\|}-(1-w)\,\hat{\mathbf{C}}\right),
+\end{equation}
+where $D$ is the distance to the nearest mapped obstacle, $\mathbf{G}$ its gradient, and $w=\frac{l^3(D-D^*)}{D^3(l-D^*)}$ for $l<D\le D^*$ and $0$ otherwise. We use $D^*=5l$. Collision marks are not part of the map used here. The setpoint bypasses the planner.
+
+\subsection{C2: collision memory with forgetting}
+\textbf{LiDAR evidence.} At a contact we check the LiDAR returns within $\pm10^\circ$ of $\hat{\mathbf{C}}$. The contact is \emph{visible} if a return lies within the contact distance plus 0.15\,m, \emph{invisible} if there is none, and \emph{unseen} if the direction is outside the vertical field of view.
+
+\textbf{Decaying belief.} The belief in mark $k$, last hit at $t_k$, is
+\begin{equation}
+b_k(t)=\exp\!\left(-\frac{t-t_k}{\tau_{\mathrm{class}}}\right).
+\end{equation}
+We use $\tau=240$\,s for invisible, 60\,s for unseen and 10\,s for visible contacts. Only the first was tuned (Section~\ref{sec:exp}). A new hit within 0.3\,m merges with the mark, increases its hit count $h_k$ and resets $t_k$. A mark is deleted when $b_k<0.05$.
+
+\textbf{Graded cost.} A mark adds the cost $c_{\max}b_k$ and stays passable. It blocks the path only while
+\begin{equation}
+h_k\ge 2 \quad\text{and}\quad b_k\ge 0.5 .
+\end{equation}
+The belief condition is an addition to our proposal: without it, a door hit twice would stay blocked until the mark is deleted. Its value was set by hand. Near marks that do not block, speed is limited to $v_{\mathrm{safe}}=0.3$\,m/s. \todo{Cumali, Ahmet}{Replace or justify $v_{\mathrm{safe}}$ with the E2 result.}
+
+%==================================================================
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Environments and data}
+Worlds are generated procedurally with fixed seeds and split by world into 50\% training, 20\% calibration and 30\% test. \textbf{S1} has 30 worlds with 1--4 static glass panes and an open passage in every wall. \textbf{S2} has 20 worlds with a transient obstacle: a glass door that opens 20--120\,s after the first hit, a panel that touches the vehicle and leaves, or a pole that hits the cage from above or below.
+\todo{Egemen}{S3 (false-alarm stress) and S4 (fixed-speed contacts), if they were run; flight hours. Figure with example worlds.}
+
+\subsection{Baselines and configurations}
+Table~\ref{tab:configs} lists the configurations.
+\begin{table}[t]
+\caption{Configurations. \todo{all}{Keep only those that were run.}}
+\label{tab:configs}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+ID & Detection & Memory \\
+\midrule
+B1 & Air Bumper threshold & permanent \\
+B2 & oracle (contact sensor) & permanent \\
+B2 + C2 & oracle (contact sensor) & C2 \\
+Ours & C1 & C2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and statistics}
+For memory we report whether the goal is reached, time to goal, repeated collisions (within 0.5\,m of an earlier one), time without a path, and phantom volume (volume of marks with no real obstacle, integrated over time). The world is the unit of analysis. We give 95\% bootstrap intervals over worlds, exact McNemar and Wilcoxon signed-rank tests, and Holm correction.
+\todo{Cumali}{Detection metrics: TPR, false alarms per hour, latency, direction error, and their intervals.}
+
+\subsection{Memory experiment (E4)}
+E4 compares B2 with B2 + C2 on 9 S1 and 6 S2 test worlds with 3 seeds, 90 episodes in total. Each episode lasts 300\,s, in which the vehicle flies back and forth between start and goal at up to 1.0\,m/s. The proposal planned 60\,s, which is too short to observe forgetting when doors open up to 120\,s after the first hit. Both configurations used Gazebo's multicopter velocity controller and a 2D A* planner. PX4 was not used in E4.
+
+We chose $\tau_{\mathrm{invisible}}$ on 10 calibration worlds with a rule fixed before the runs: most worlds with the goal reached, then fewest repeated collisions, then the longer $\tau$ (Table~\ref{tab:tau}).
+
+\subsection{Detection and system experiments}
+\todo{Cumali}{Setup of E1, E2, E3 and E6.}
+\todo{Egemen}{Setup of E5.}
+
+%==================================================================
+\section{Results and Discussion}
+
+\subsection{Detection (RQ1) and estimation (RQ2)}
+\todo{Cumali}{E1: ROC and TPR at matched false-alarm rate. E2: TPR against impact speed. E3: target against measured false-alarm rate. E6: direction error. One figure and one table.}
+
+\subsection{Memory (RQ3)}
+
+\begin{table}[t]
+\caption{Calibration of $\tau_{\mathrm{invisible}}$: 10 worlds, one 300\,s episode each.}
+\label{tab:tau}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\tau$ [s] & Goal reached & Repeated collisions & No path [s] \\
+\midrule
+30 & 10/10 & 3.8 & 8.8 \\
+60 & 10/10 & 1.6 & 13.0 \\
+120 & 10/10 & 0.5 & 17.1 \\
+\textbf{240} & \textbf{10/10} & \textbf{0.1} & \textbf{17.2} \\
+600 & 9/10 & 0.1 & 29.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{E4: permanent memory against C2 on the test worlds, oracle detector. A goal that was not reached counts as 300\,s.}
+\label{tab:e4}
+\centering\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Worlds & Metric & Permanent & C2 & C2 $-$ permanent [95\% CI] & $p$ (Holm) \\
+\midrule
+S1 static (9) & Worlds with goal reached & 9/9 & 9/9 & 0 & 1.000 (1.000) \\
+ & Time to goal [s] & 21.8 & 26.1 & $+4.3$ [$+2.6$, $+6.1$] & 0.004 (0.047) \\
+ & Repeated collisions & 0 & 0 & 0 & 1.000 (1.000) \\
+\midrule
+S2 transient (6) & Worlds with goal reached & 3/6 & 6/6 & $+0.50$ [$+0.17$, $+0.83$] (share) & 0.250 (1.000) \\
+ & Time to goal [s] & 155.8 & 45.0 & $-110.8$ [$-205.3$, $-16.4$] & 0.438 (1.000) \\
+ & Time without a path [s] & 195.5 & 28.8 & $-166.8$ [$-263.9$, $-64.1$] & 0.094 (0.750) \\
+ & Phantom volume [m$^3$s] & 15.8 & 8.5 & $-7.3$ [$-12.5$, $-2.3$] & 0.031 (0.344) \\
+ & Repeated collisions & 0 & 0.17 & $+0.17$ [$0$, $+0.50$] & 1.000 (1.000) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{e4.png}
+\caption{E4 on the test worlds. Bars are means over worlds, lines are 95\% bootstrap intervals, dots are single worlds.}
+\label{fig:e4}
+\end{figure*}
+
+Table~\ref{tab:e4} and Fig.~\ref{fig:e4} show the results. With transient obstacles, permanent memory reached the goal in 3 of 6 worlds and C2 in all 6. On static glass both reached every goal without a repeated collision, but C2 needed 4.3\,s longer to reach the first goal. No episode ended in a crash.
+
+With only 6 transient worlds, no S2 difference is significant after Holm correction. The effects are large, but they should be confirmed with more worlds. The delay on static glass is significant.
+
+Forgetting also has limits. Episodes of 300\,s are short compared with $\tau=240$\,s, so longer missions would forget static glass and hit it again. When a door hit twice was the only passage, C2 still waited about 166\,s, the time until belief falls to 0.5. C2 also touched visible walls 6 times in 18 S2 episodes, while permanent memory never did but flew far fewer legs. We did not isolate the cause.
+
+\subsection{Full system (RQ4)}
+\todo{Egemen}{E5: B1 against Ours: success, crashes, time to goal. If it was not run, say so here.}
+
+\subsection{Limitations}
+All results are from simulation. E4 used an oracle detector, so it does not show how C2 behaves with missed or false detections.
+\todo{all}{Remaining limitations, including planned experiments that were not run.}
+
+%==================================================================
+\section{Conclusion and Future Work}
+\todo{all}{Three short paragraphs: what we built; main contributions with their key numbers; future work (more transient worlds, longer missions, PX4 and hardware, tuning the belief threshold).}
+
+%==================================================================
+\section{Team Roles and Individual Contributions}
+% MANDATORY and carefully evaluated. Missing or vague text costs the whole team points.
+% List what each person actually did: components, files, experiments, report sections, slides.
+\todo{all}{Each member writes their own row from the work they really did, then all three check the table. The planned roles from the proposal are in the comments of the source.}
+
+\begin{table}[h]
+\caption{Individual contributions.}
+\label{tab:roles}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.6cm}Y@{}}
+\toprule
+Member & Tasks and components \\
+\midrule
+% Planned: simulation, PX4/ROS 2 setup, S1-S4 worlds, voxel map and planner, E5.
+Egemen Çevik & \todo{Egemen}{components, experiments, report sections, slides} \\
+\midrule
+% Planned: B1 detector, C1, E1-E3, E6, statistics.
+Cumali Sarı & \todo{Cumali}{components, experiments, report sections, slides} \\
+\midrule
+% Planned: recovery, permanent memory, C2, E4, figures.
+Ahmet Enes Çiğdem & \todo{Ahmet}{components, experiments, report sections, slides} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%==================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{airbumper} R.~Wang, Z.~Guo, Y.~Chen, X.~Wang, and B.~M. Chen, ``Air Bumper: A collision detection and reaction framework for autonomous MAV navigation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2024, pp. 15735--15741, doi: 10.1109/ICRA57147.2024.10611410.
+\bibitem{airbumpercode} R.~Wang \emph{et al.}, ``Air Bumper,'' GitHub repository, 2024. [Online]. Available: \url{https://github.com/ryrobotics/air_bumper}
+\bibitem{whisker} C.~Ye, G.~de~Croon, and S.~Hamaza, ``Whisker-based tactile flight for tiny drones,'' \emph{Nature Communications}, 2025 (arXiv:2510.03119).
+\bibitem{lidarsurvey} Y.~Ren, Y.~Cai, H.~Li, N.~Chen, F.~Zhu, L.~Yin, F.~Kong, R.~Li, and F.~Zhang, ``A survey on LiDAR-based autonomous aerial vehicles,'' \emph{IEEE/ASME Trans. Mechatronics}, 2025, doi: 10.1109/TMECH.2025.3599633.
+\bibitem{gp} N.~Mohammad, J.~Higgins, and N.~Bezzo, ``A GP-based robust motion planning framework for agile autonomous robot navigation and recovery in unknown environments,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2024, pp. 2418--2424, doi: 10.1109/ICRA57147.2024.10610382.
+\bibitem{ifar} B.~He, G.~Chen, W.~Wang, J.~Zhang, C.~Fermüller, and Y.~Aloimonos, ``Interactive-FAR: Interactive, fast and adaptable routing for navigation among movable obstacles in complex unknown environments,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2024, pp. 5402--5409, doi: 10.1109/IROS58592.2024.10802169.
+\bibitem{ros2} S.~Macenski, T.~Foote, B.~Gerkey, C.~Lalancette, and W.~Woodall, ``Robot Operating System 2: Design, architecture, and uses in the wild,'' \emph{Science Robotics}, vol.~7, no.~66, eabm6074, 2022.
+\bibitem{px4} L.~Meier, D.~Honegger, and M.~Pollefeys, ``PX4: A node-based multithreaded open source robotics framework for deeply embedded platforms,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2015, pp. 6235--6240.
+\bibitem{gazebo} N.~Koenig and A.~Howard, ``Design and use paradigms for Gazebo, an open-source multi-robot simulator,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2004, pp. 2149--2154.
+\bibitem{edt} P.~F. Felzenszwalb and D.~P. Huttenlocher, ``Distance transforms of sampled functions,'' \emph{Theory of Computing}, vol.~8, pp. 415--428, 2012.
+\bibitem{haddadin} S.~Haddadin, A.~De~Luca, and A.~Albu-Schäffer, ``Robot collisions: A survey on detection, isolation, and identification,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~6, pp. 1292--1312, 2017.
+\bibitem{vovk} V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}. New York, NY, USA: Springer, 2005.
+\bibitem{angelopoulos} A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol.~16, no.~4, pp. 494--591, 2023.
+\end{thebibliography}
+
+\end{document}
