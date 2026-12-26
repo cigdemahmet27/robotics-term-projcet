@@ -26,6 +26,16 @@ Code: commit `65856bf`, run from a frozen copy. Simulator: Gazebo Harmonic with 
 6. **Invalid flights.** A flight with less than 95% of the expected IMU samples (or without odometry or commands) is flown again, whatever its result (`experiments/validate.py`). Added after 1 of 172 calibration flights had no IMU data, before any test flight.
 7. Test worlds are flown once. No parameter changes afterwards.
 
+### Values fixed by the calibration (27.12.2026, 00:20, before the test flights)
+
+| Value | Result |
+|---|---|
+| C1 thresholds at 5/h (fly in E5) | impact **6.90**, stall **0.501** |
+| C1 thresholds at 20/h (offline only) | impact 6.23, stall 0.494 |
+| B1 retuned to 5/h (offline only) | 1.93 m/s² |
+| Reliable speeds | all five: C1 found 30/30 contacts at each of 0.1–1.0 m/s |
+| `v_safe` | **0.3 m/s**. 0.1 and 0.3 both reached the goal in 10/10 worlds with 0.1 repeated contacts per flight; 0.3 flew more legs (23.3 vs. 20.6). See `e_results/vsafe.csv` |
+
 ### Definitions
 
 - **True contact:** cage contact sensor, contacts less than 0.5 s apart are one event. Never an input of C1 or B1.
