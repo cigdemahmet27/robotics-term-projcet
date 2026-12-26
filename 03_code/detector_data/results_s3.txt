@@ -1,0 +1,6 @@
+S3-00_permanent_s1            89s contacts=0 peak=1.5 | B1: hit 0/0 false 0 | C1: hit 0/0 false 179
+S3-01_permanent_s1            90s contacts=0 peak=1.7 | B1: hit 0/0 false 0 | C1: hit 0/0 false 181
+S3-02_permanent_s1            90s contacts=0 peak=1.2 | B1: hit 0/0 false 0 | C1: hit 0/0 false 180
+S3-03_permanent_s1            91s contacts=0 peak=1.9 | B1: hit 0/0 false 0 | C1: hit 0/0 false 181
+TOTAL B1: detected 0/0, false 0 in 6.0 min = 0/h
+TOTAL C1: detected 0/0, false 721 in 6.0 min = 7198/h

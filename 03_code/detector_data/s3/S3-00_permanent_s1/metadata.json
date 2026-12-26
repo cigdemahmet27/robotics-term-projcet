@@ -1,0 +1,25 @@
+{
+  "scenario": "S3-00",
+  "detector": "oracle",
+  "memory": "permanent",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 2.0,
+  "wind": {
+    "mean": [
+      -0.26,
+      -3.4,
+      0.0
+    ],
+    "gust_std": 1.57,
+    "force_scale": 0.12
+  },
+  "approach": null,
+  "samples": {
+    "imu": 22305,
+    "odom": 4463,
+    "cmd_vel": 4586,
+    "contacts": 0,
+    "collision_events": 0
+  }
+}
