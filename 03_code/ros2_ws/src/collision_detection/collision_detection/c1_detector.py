@@ -70,6 +70,8 @@ class C1Detector:
         velocity_deficit_scale: float = 0.5,
         tracking_growth_scale: float = 0.5,
         alarm_threshold: float = 1.0,
+        impact_threshold: Optional[float] = None,
+        stall_threshold: Optional[float] = None,
         lockout_seconds: float = 0.5,
     ) -> None:
         scales = (
@@ -83,7 +85,12 @@ class C1Detector:
             raise ValueError("all feature scales must be positive")
         if impact_window_seconds <= 0.0 or stall_window_seconds <= 0.0:
             raise ValueError("channel windows must be positive")
-        if alarm_threshold <= 0.0 or lockout_seconds < 0.0:
+        if (
+            alarm_threshold <= 0.0
+            or (impact_threshold is not None and impact_threshold <= 0.0)
+            or (stall_threshold is not None and stall_threshold <= 0.0)
+            or lockout_seconds < 0.0
+        ):
             raise ValueError("invalid alarm threshold or lockout")
 
         self.response_model = response_model or ResponseModel()
@@ -96,6 +103,12 @@ class C1Detector:
         self.velocity_deficit_scale = velocity_deficit_scale
         self.tracking_growth_scale = tracking_growth_scale
         self.alarm_threshold = alarm_threshold
+        self.impact_threshold = (
+            alarm_threshold if impact_threshold is None else impact_threshold
+        )
+        self.stall_threshold = (
+            alarm_threshold if stall_threshold is None else stall_threshold
+        )
         self.lockout_seconds = lockout_seconds
 
         self._impact_history: Deque[Tuple[float, float, Vector]] = deque()
@@ -104,6 +117,10 @@ class C1Detector:
         self._previous_timestamp: Optional[float] = None
         self._previous_tracking_error: Optional[float] = None
         self._last_alarm_time: Optional[float] = None
+        self.last_impact_score = 0.0
+        self.last_stall_score = 0.0
+        self.last_impact_ready = False
+        self.last_stall_ready = False
 
     def update(
         self,
@@ -174,27 +191,68 @@ class C1Detector:
         self._stall_history.append((timestamp, stall_score, residual))
         self._trim(self._stall_history, timestamp, self.stall_window_seconds)
 
+        self.last_impact_score = impact_score
+        self.last_stall_score = stall_score
+
         self._previous_residual = residual
         self._previous_timestamp = timestamp
         self._previous_tracking_error = tracking_error
 
+        self.last_impact_ready = self._window_ready(
+            self._impact_history, timestamp, self.impact_window_seconds
+        )
+        self.last_stall_ready = self._window_ready(
+            self._stall_history, timestamp, self.stall_window_seconds
+        )
         if (
             self._last_alarm_time is not None
             and timestamp - self._last_alarm_time < self.lockout_seconds
         ):
             return None
 
-        impact = max(self._impact_history, key=lambda item: item[1])
-        stall = max(self._stall_history, key=lambda item: item[1])
-        candidate = impact if impact[1] >= stall[1] else stall
-        if candidate[1] < self.alarm_threshold:
+        candidates = []
+        if self.last_impact_ready:
+            candidates.append(
+                ("impact", max(self._impact_history, key=lambda item: item[1]))
+            )
+        if self.last_stall_ready:
+            strongest_stall = max(self._stall_history, key=lambda item: item[1])
+            sustained_score = min(item[1] for item in self._stall_history)
+            candidates.append(
+                (
+                    "stall",
+                    (strongest_stall[0], sustained_score, strongest_stall[2]),
+                )
+            )
+        if not candidates:
             return None
 
+        candidates = [
+            item
+            for item in candidates
+            if item[1][1]
+            >= (self.impact_threshold if item[0] == "impact" else self.stall_threshold)
+        ]
+        if not candidates:
+            return None
+
+        channel, candidate = max(candidates, key=lambda item: item[1][1])
         self._last_alarm_time = timestamp
         return C1Detection(
             score=candidate[1],
-            channel="impact" if candidate is impact else "stall",
+            channel=channel,
             direction=_unit(candidate[2]),
+        )
+
+    @staticmethod
+    def _window_ready(
+        history: Deque[Tuple[float, float, Vector]],
+        timestamp: float,
+        window_seconds: float,
+    ) -> bool:
+        return (
+            bool(history)
+            and timestamp - history[0][0] + 1.0e-9 >= window_seconds
         )
 
     @staticmethod
