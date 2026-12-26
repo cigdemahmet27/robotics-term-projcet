@@ -1,9 +1,11 @@
 """Scenario script + episode monitor: opens the glass door, records metrics, CSV and video.
 
 Video (sim time, 15 fps): Gazebo overview camera on top, map with the marks below.
+Supports S1 (static glass), S2 (transient), S3 (false-alarm stress), and S4 (low-speed approach).
 """
 import csv
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -35,10 +37,12 @@ class Scenario(Node):
         self.seed, self.duration = g("seed", 0), g("duration", 120.0)
         self.out, self.record = g("out", ""), g("record", True)
         self.spec = spec(self.name)
+        self.is_s3 = bool(self.spec.get("waypoints"))
+        self.is_s4 = bool(self.spec.get("approach"))
         self.delay = next((p["opens"] for p in self.spec["panes"] if p["opens"] is not None), None)
         self.legs, self.blocked_events, self.false_blocked, self.phantom_w = 0, 0, 0.0, 0.0
         self.wall_hits, self.contacts, self.repeats, self.crashed, self.wall0, self.prev = 0, [], 0, False, None, ""
-        self.mv_out, self.mv_end, self.low_since = None, None, None    # mover: time it came out, time it left
+        self.mv_out, self.mv_end, self.low_since = None, None, None
         self.pos, self.tilt, self.mem, self.path = None, 0.0, {"marks": []}, []
         self.state, self.limit, self.occ, self.trail, self.frame = "WAIT", 0.0, None, [], None
         self.events, self.t0, self.t_goal, self.t_open, self.goal_since = [], None, None, None, None
@@ -56,7 +60,7 @@ class Scenario(Node):
         self.create_subscription(Vector3Stamped, "/collision_event", self.event, 10)
         self.create_subscription(Image, "/overview", self.image, 10)
         self.create_timer(0.1, self.tick)
-        self.create_timer(20.0, self.check_started, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.create_timer(25.0, self.check_started, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def now(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -79,12 +83,14 @@ class Scenario(Node):
                     m.info.origin.position.x, m.info.origin.position.y, m.info.resolution)
 
     def event(self, m):
+        if self.pos is None:
+            return
         c = self.pos + xyz(m.vector) * self.mem.get("cage_radius", 0.4)
-        self.repeats += any(np.linalg.norm(c - q) <= 0.5 for q in self.contacts)      # proposal Sec. 5
+        self.repeats += any(np.linalg.norm(c - q) <= 0.5 for q in self.contacts)
         self.contacts.append(c)
         walls = true_obstacles(dict(self.spec, panes=[], mover=None), False, False)
         rest = true_obstacles(dict(self.spec, walls=[]), self.door_open(), self.mv_out is not None and self.mv_end is None)
-        self.wall_hits += is_phantom(c, rest, 0.2) and not is_phantom(c, walls, 0.2)      # clipped a visible wall
+        self.wall_hits += is_phantom(c, rest, 0.2) and not is_phantom(c, walls, 0.2)
         self.events.append((self.now(), *(float(v) for v in self.pos)))
 
     def check_started(self):
@@ -120,7 +126,7 @@ class Scenario(Node):
         if self.t0 is None:
             if self.state == "WAIT":
                 return
-            self.t0 = self.last_t = t            # episode starts when the planner starts
+            self.t0 = self.last_t = t
             self.wall0 = time.monotonic()
         dt, self.last_t = t - self.last_t, t
         self.low_since = None if self.pos[2] > 0.35 else (self.low_since or t)
@@ -132,7 +138,7 @@ class Scenario(Node):
         self.run_mover(t)
         boxes = true_obstacles(self.spec, self.door_open(), self.mv_out is not None and (self.mv_end is None or t < self.mv_end + 1.5))
         ghosts = [k for k in self.mem["marks"] if is_phantom(k["center"], boxes)]
-        for k in ghosts:                         # marks with no real obstacle behind them
+        for k in ghosts:
             v = self.mark_volume(k)
             self.phantom += dt * v
             self.phantom_w += dt * v * k["belief"]
@@ -141,13 +147,18 @@ class Scenario(Node):
             self.blocked_events += self.prev != "BLOCKED"
             self.false_blocked += dt * bool(ghosts)
         self.prev = self.state
-        if self.legs > 0 and self.t_goal is None:
+        if not self.is_s3 and self.legs > 0 and self.t_goal is None:
             self.t_goal = t
         top = max(self.mem["marks"], key=lambda k: k["belief"], default=None)
         self.rows.append([round(t - self.t0, 2), *np.round(self.pos, 3), round(self.tilt, 1), self.state, self.limit,
                           len(self.events), len(self.mem["marks"]), top["belief"] if top else 0,
                           top["hits"] if top else 0, int(top["lethal"]) if top else 0, int(self.door_open())])
-        done = self.state == "GOAL" and t > self.t_goal + 3.0
+        if self.is_s4:
+            done = bool(self.events) and (t > self.events[0][0] + 3.0)
+        elif self.is_s3:
+            done = False
+        else:
+            done = self.state == "GOAL" and self.t_goal is not None and t > self.t_goal + 3.0
         if done or t - self.t0 > self.duration:
             self.close()
             raise SystemExit
@@ -169,14 +180,15 @@ class Scenario(Node):
                  os.path.join(self.out, "episode.mp4")], stdin=subprocess.PIPE)
         img = np.vstack([self.banner(f), self.draw_map()]).astype(np.uint8).tobytes()
         want = int((stamp_s(m.header.stamp) - self.t0) * FPS) + 1
-        while self.frames < want:                # keep video time equal to sim time
+        while self.frames < want:
             self.video.stdin.write(img)
             self.frames += 1
 
     def banner(self, f):
-        colors = {"FLY": (60, 170, 60), "SLOW": (0, 150, 255), "BLOCKED": (40, 40, 220), "GOAL": (60, 170, 60)}
-        texts = {"FLY": "flying to goal", "SLOW": "slow near uncertain mark", "BLOCKED": "NO PATH: goal blocked",
-                 "GOAL": "GOAL REACHED"}
+        colors = {"FLY": (60, 170, 60), "SLOW": (0, 150, 255), "BRAKE": (180, 120, 0),
+                  "BLOCKED": (40, 40, 220), "GOAL": (60, 170, 60)}
+        texts = {"FLY": "flying to goal", "SLOW": "slow near uncertain mark", "BRAKE": "hard braking",
+                 "BLOCKED": "NO PATH: goal blocked", "GOAL": "GOAL REACHED"}
         cv2.rectangle(f, (0, 0), (W, 34), (30, 30, 30), -1)
         cv2.putText(f, self.label, (10, 24), FONT, 0.62, (255, 255, 255), 2, cv2.LINE_AA)
         cv2.rectangle(f, (0, H - 34), (W, H), colors.get(self.state, (90, 90, 90)), -1)
@@ -194,9 +206,15 @@ class Scenario(Node):
             for r, c in np.argwhere(occ):
                 x, y = ox + c * res, oy + r * res
                 cv2.rectangle(img, self.px(x, y), self.px(x + res, y + res), (70, 70, 70), -1)
-        for p in self.spec["panes"]:             # ground truth, drawn for the viewer only
+        for p in self.spec["panes"]:
             if p["opens"] is None or not self.door_open():
-                cv2.line(img, self.px(p["x"], p["y0"]), self.px(p["x"], p["y1"]), (230, 190, 90), 2)
+                if "center" in p and abs(p.get("yaw", 0.0)) > 1e-4:
+                    cx, cy = p["center"]
+                    hw = p.get("width", p["y1"] - p["y0"]) / 2.0
+                    tx, ty = -math.sin(p["yaw"]) * hw, math.cos(p["yaw"]) * hw
+                    cv2.line(img, self.px(cx - tx, cy - ty), self.px(cx + tx, cy + ty), (230, 190, 90), 2)
+                else:
+                    cv2.line(img, self.px(p["x"], p["y0"]), self.px(p["x"], p["y1"]), (230, 190, 90), 2)
         l = self.mem.get("cage_radius", 0.4)
         for k in self.mem["marks"]:
             n, c = np.array(k["normal"][:2]), np.array(k["center"][:2])
@@ -240,6 +258,11 @@ class Scenario(Node):
                  seed=self.seed, rtf=None if self.wall0 is None else round((self.last_t - self.t0) / (time.monotonic() - self.wall0), 2),
                  max_tilt_deg=round(self.max_tilt, 1),
                  episode_time=rel(self.last_t))
+        if self.is_s4:
+            s["approach_speed"] = self.spec["approach"]["speed"]
+            s["approach_angle_deg"] = self.spec["approach"]["angle_deg"]
+        if self.is_s3:
+            s["wind"] = self.spec["wind"]
         self.get_logger().info("RESULT " + json.dumps(s))
         if self.out:
             with open(os.path.join(self.out, "summary.json"), "w") as f:

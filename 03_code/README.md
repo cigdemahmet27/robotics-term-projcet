@@ -4,14 +4,22 @@ ROS 2 Jazzy + Gazebo Harmonic. First module: **recovery (B1) and collision memor
 
 ## Run the demo
 
-Needs the course's pixi ROS 2 environment (`~/Desktop/ROS2_Ubuntu`; set `ROS_PIXI=<folder>` if yours is elsewhere).
+Works in **Docker** (recommended, identical on every laptop) or with the course's `pixi` ROS 2 environment (`~/Desktop/ROS2_Ubuntu`; set `ROS_PIXI=<folder>` if yours is elsewhere).
 
+### Option A: ROS 2 Jazzy + Gazebo Harmonic in Docker (proposal Table I)
 ```bash
-./ros.sh build                 # once, and after adding files
-./ros.sh test                  # unit tests of the core code
-./demo.sh record door          # B1 vs. C2 side by side -> demo/door.mp4   (~1.5 min)
-./demo.sh record detour        # -> demo/detour.mp4                        (~30 s)
-./demo.sh live c2 door         # live, with Gazebo and RViz windows (also: live permanent door)
+./03_code/docker/build.sh          # once (~4 min, pure apt packages)
+./03_code/docker/run.sh            # opens an interactive shell in /workspace/03_code
+```
+
+### Inside Docker (or native/pixi shell in `03_code/`)
+```bash
+./ros.sh build                     # once, and after adding files
+./ros.sh test                      # unit tests of the core code
+./ros.sh python3 verify_sim.py     # pre-data simulator checks (topics, rates, glass invisibility, cage impact)
+./demo.sh record door              # B1 vs. C2 side by side -> demo/door.mp4   (~1.5 min)
+./demo.sh record detour            # -> demo/detour.mp4                        (~30 s)
+./demo.sh live c2 door             # live, with Gazebo and RViz windows (also: live permanent door)
 ```
 
 The demo detector can be selected explicitly:
@@ -54,10 +62,11 @@ Protocol, results and limits: [`E4.md`](E4.md). τ_invisible = 240 s was chosen 
 | `core/reaction.py` | Recovery setpoint, paper Eqs. 6–7 | ✅ |
 | `collision_memory.py`, `reaction.py` | ROS 2 nodes around the two files above | ✅ |
 | `oracle_detector.py` | Cage contact sensor → `/collision_event` (B2, the detector E4 uses) | ✅ |
-| `core/grid.py`, `voxel_planner.py` | 2D slice map + A* + follower. Stand-in for Egemen's 3D planner | ⚠️ temporary |
-| `sim_control.py`, `worlds.py` | Gazebo's own multicopter controller, caged quadrotor, demo worlds. **No PX4 yet** | ⚠️ temporary |
-| `core/suite.py` | S1/S2 world generator with the train/calibration/test split. Stand-in for Egemen's generators | ⚠️ temporary |
-| `scenario.py` | Opens the door, measures, records the video | ✅ |
+| `core/voxel_map.py`, `voxel_planner.py` | 3D voxel occupancy map (0.1 m) + 3D EDT + A* + velocity follower + S3 stress circuit & S4 approach modes | ✅ |
+| `sim_control.py`, `worlds.py` | Gazebo Harmonic multicopter controller, caged quadrotor, 250 Hz IMU with noise+bias, `WindEffects`, S1–S4 worlds | ✅ |
+| `core/suite.py` | Procedural S1–S4 generators with fixed seeds and train/calibration/test splits | ✅ |
+| `data_logger.py` | Records `/imu`, `/odom`, `/cmd_vel`, `/contacts`, `/collision_event` to `telemetry.npz` for offline E1–E3/E6 | ✅ |
+| `scenario.py` | Opens doors, drives movers, measures metrics, records video | ✅ |
 
 ## Connecting the other modules
 

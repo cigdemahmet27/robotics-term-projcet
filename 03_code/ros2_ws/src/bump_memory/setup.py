@@ -3,7 +3,15 @@ from glob import glob
 from setuptools import find_packages, setup
 
 name = "bump_memory"
-nodes = ["oracle_detector", "collision_memory", "reaction", "voxel_planner", "sim_control", "scenario"]
+nodes = [
+    "oracle_detector",
+    "collision_memory",
+    "reaction",
+    "voxel_planner",
+    "sim_control",
+    "scenario",
+    "data_logger",
+]
 setup(
     name=name, version="0.1.0", packages=find_packages(exclude=["test"]),
     data_files=[("share/ament_index/resource_index/packages", [f"resource/{name}"]),

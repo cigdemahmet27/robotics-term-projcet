@@ -17,7 +17,8 @@ from bump_memory.worlds import start_pose, world
 
 ARGS = dict(detector="oracle", memory="c2", scenario="door", tau_invisible="600.0",
             v_safe="0.3", v_max="1.0", duration="120.0", out="", label="", gui="false",
-            rviz="false", record="true", seed="0", patrol="false")
+            rviz="false", record="true", seed="0", patrol="false", log_data="false",
+            imu_noise_scale="-1.0")
 
 WINDOWS = os.name == "nt"
 GZ = "gz.bat" if WINDOWS else "gz"
@@ -43,7 +44,9 @@ def setup(ctx):
     sdf = tempfile.NamedTemporaryFile("w", suffix=".sdf", prefix="bump_", delete=False)
     seed, w = int(a["seed"]), spec(a["scenario"])
     record = a["record"] == "true"
-    sdf.write(world(a["scenario"], seed, camera=record))
+    noise_override = float(a["imu_noise_scale"])
+    imu_noise_scale = None if noise_override < 0.0 else noise_override
+    sdf.write(world(a["scenario"], seed, camera=record, imu_noise_scale=imu_noise_scale))
     sdf.close()
     gui = a["gui"] == "true"
     gz = [GZ, "sim", "-r", "-v", "1", "--seed", str(seed + 1)] + ([] if gui else ["-s", "--headless-rendering"]) + [sdf.name]
@@ -74,10 +77,14 @@ def setup(ctx):
              parameters=[{"config_file": os.path.join(share, "config", "bridge.yaml")}, sim]),
         detector,
         node("collision_memory", mode=a["memory"], tau_invisible=float(a["tau_invisible"]), v_safe=float(a["v_safe"])),
-        node("reaction"), node("voxel_planner", v_max=float(a["v_max"]), goal=list(w["goal"]),
+        node("reaction"), node("voxel_planner", scenario=a["scenario"], v_max=float(a["v_max"]), goal=list(w["goal"]),
                                 home=list(start_pose(w, seed)), patrol=a["patrol"] == "true"), node("sim_control"), scen,
         RegisterEventHandler(OnProcessExit(target_action=scen, on_exit=[EmitEvent(event=Shutdown(reason="episode done"))])),
     ]
+    if a["log_data"] == "true" and a["out"]:
+        acts.append(node("data_logger", out=a["out"], scenario=a["scenario"],
+                         detector=a["detector"], memory=a["memory"], seed=seed,
+                         v_max=float(a["v_max"])))
     if a["rviz"] == "true":
         acts.append(Node(package="rviz2", executable="rviz2", output="log", parameters=[sim],
                          arguments=["-d", os.path.join(share, "config", "demo.rviz")]))

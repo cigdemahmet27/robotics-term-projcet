@@ -8,6 +8,8 @@ from bump_memory.core.grid import Grid, astar
 from bump_memory.core.memory import (INVISIBLE, UNSEEN, VISIBLE, CollisionMemory, MemoryParams,
                                      classify_contact)
 from bump_memory.core.reaction import reaction_offset, reaction_weight
+from bump_memory.core.voxel_map import VoxelMap3D
+from bump_memory import worlds as world_gen
 
 X = np.array([1.0, 0.0, 0.0])
 
@@ -159,3 +161,56 @@ def test_phantom_needs_no_obstacle_nearby():
     w = suite.spec("door")
     assert not suite.is_phantom((3.9, 0.0), suite.true_obstacles(w, False, False))
     assert suite.is_phantom((3.9, 0.0), suite.true_obstacles(w, True, False))
+
+
+# --- 3D voxel map (Egemen's module)
+def test_voxel_map_3d_marks_clears_and_slices():
+    vm = VoxelMap3D(0, 0, 0, 4, 4, 2.4, res=0.1)
+    for _ in range(3):
+        vm.integrate([0.5, 2.0, 1.2], [[3.05, 2.0, 1.2]])
+    assert vm.occupied[vm.cell([3.05, 2.0, 1.2])]
+    assert vm.slice_2d(0.7, 1.7)[vm.cell_2d([3.05, 2.0])]
+    for _ in range(8):
+        vm.integrate([0.5, 2.0, 1.2], [[3.85, 2.0, 1.2]])
+    assert not vm.occupied[vm.cell([3.05, 2.0, 1.2])]
+
+
+def test_voxel_map_3d_edt_and_gradient():
+    vm = VoxelMap3D(0, 0, 0, 4, 4, 2.4, res=0.1)
+    vm.logodds[:, :, 30] = 3.0
+    d, grad = vm.distance_and_gradient([2.0, 2.0, 1.2])
+    assert d == pytest.approx(1.0, abs=0.11) and grad[0] < 0
+
+
+# --- scenario suite S3 & S4 + SDF generation
+def test_s3_and_s4_splits_and_coverage():
+    for s, n in (("S3", (10, 4, 6)), ("S4", (15, 15, 15))):
+        parts = [suite.worlds(s, k) for k in ("train", "cal", "test")]
+        assert tuple(map(len, parts)) == n and len(set(sum(parts, []))) == sum(n)
+
+    for name in suite.worlds("S3", "test"):
+        w = suite.spec(name)
+        assert w["walls"] == [] and w["panes"] == [] and w["wind"] is not None
+        assert w["imu_noise_scale"] == 2.0 and len(w["waypoints"]) >= 4
+
+    for split in ("train", "cal", "test"):
+        conds = {(suite.spec(n)["approach"]["speed"], suite.spec(n)["approach"]["angle_deg"])
+                 for n in suite.worlds("S4", split)}
+        expected = {(v, a) for v in suite.S4_SPEEDS for a in suite.S4_ANGLES}
+        assert conds == expected
+
+
+def test_world_sdf_includes_imu_noise_and_wind_for_s3():
+    s1_sdf = world_gen.world("S1-00", camera=False)
+    assert "<noise type='gaussian'>" in s1_sdf
+    assert "WindEffects" not in s1_sdf
+
+    s3_sdf = world_gen.world("S3-00", camera=False)
+    assert "gz-sim-wind-effects-system" in s3_sdf
+    assert "<enable_wind>true</enable_wind>" in s3_sdf
+
+    s4_sdf = world_gen.world("S4-02", camera=False)
+    assert "glass_0" in s4_sdf
+
+    clean_sdf = world_gen.world("door", camera=False, imu_noise_scale=0.0)
+    assert "<bias_mean>" not in clean_sdf

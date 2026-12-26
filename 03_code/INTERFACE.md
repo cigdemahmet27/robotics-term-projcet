@@ -78,17 +78,20 @@ lockout window. The proposal currently specifies a `0.5 s` alarm lockout.
 
 ## Verification checklist
 
-Egemen must fill in the actual values below after the simulator starts:
+Verified by Egemen via `./ros.sh python3 verify_sim.py` (26.12.2026, Docker ROS 2 Jazzy + Gazebo Harmonic):
 
-- [ ] Actual IMU topic and message type
-- [ ] Actual odometry topic and message type
-- [ ] Actual command topic and message type
-- [ ] Actual contact ground-truth topic and message type
-- [ ] Confirmed topic rates
-- [ ] Confirmed frame IDs
-- [ ] Confirmed ENU/NED conversion
-- [ ] One collision-free sample bag
-- [ ] One collision sample bag
+- [x] Actual IMU topic and message type: `/imu` (`sensor_msgs/msg/Imu`), 250 Hz with Gaussian noise + bias (2× in S3)
+- [x] Actual odometry topic and message type: `/odom` (`nav_msgs/msg/Odometry`)
+- [x] Actual command topic and message type: `/cmd_vel` (`geometry_msgs/msg/Twist`, body frame)
+- [x] Actual contact ground-truth topic and message type: `/contacts` (`ros_gz_interfaces/msg/Contacts`, bridged from `/world/demo/model/x3/link/base_link/sensor/contact/contact`)
+- [x] Confirmed topic rates: `/imu` 248.7 Hz, `/odom` 49.9 Hz, `/cmd_vel` 47.0 Hz, `/lidar/points` 9.9 Hz
+- [x] Confirmed frame IDs: `/imu` = `x3/base_link/imu` (body frame), `/odom` = `map` → `base_link`, `/lidar/points` = `x3/base_link/lidar`, `/collision_event` = `map`
+- [x] Confirmed ENU/NED conversion: **Not needed** — Gazebo Harmonic `MulticopterVelocityControl` and ROS 2 both use ENU (`+X` forward/east, `+Y` left/north, `+Z` up; gravity `+9.81 m/s²` on body `+Z` in hover)
+- [x] Pre-data simulator checks (proposal §5):
+  - Check 1 (glass invisible to `gpu_lidar`): **PASS** — 0 hits inside the glass pane across 167 scans
+  - Check 2 (caged drone survives impact): **PASS** — 249 non-ground contacts, max tilt `11.3° < 60°`
+- [ ] One collision-free sample log (`S3-00`, `telemetry.npz` / bag)
+- [ ] One collision sample log (`S4-14`, `telemetry.npz` / bag)
 
 Useful commands:
 

@@ -1,7 +1,11 @@
-"""Worlds as SDF text. Usage: python3 -m bump_memory.worlds <door|detour|S1-07|S2-03> > world.sdf
+"""Worlds as SDF text. Usage: python3 -m bump_memory.worlds <door|detour|S1-07|S2-03|S3-00|S4-00> > world.sdf
 
 door   : the glass door is the only way to the goal; it opens after the first contact
 detour : fixed glass in the short opening, a second open passage further away
+S1-xx  : static glass walls/doors/windows
+S2-xx  : transient opening doors, moving panels, vertical poles outside LiDAR FOV
+S3-xx  : collision-free false-alarm stress (WindEffects gusts + doubled IMU noise + sharp turns)
+S4-xx  : fixed-speed, fixed-angle glass panel approaches for E2
 
 Glass is collision geometry whose (translucent) visual has visibility flag 0x2. The LiDAR
 masks that flag out, so it sees through the glass, while cameras and people can see it.
@@ -48,17 +52,24 @@ GLASS_LOOK = ("<transparency>0.45</transparency><material><ambient>0.1 0.6 1 1</
 
 
 def pane(i, p):
-    y0, y1, h, sill = p["y0"], p["y1"], ROOM["height"], p.get("sill", 0.0)
-    pose, size = (p["x"], (y0 + y1) / 2, h / 2 + 0.02), (0.05, y1 - y0, h)
+    h, sill = ROOM["height"], p.get("sill", 0.0)
+    yaw = p.get("yaw", 0.0)
+    if "center" in p:
+        cx, cy = p["center"]
+        width = p.get("width", p["y1"] - p["y0"])
+    else:
+        cx, cy = p["x"], (p["y0"] + p["y1"]) / 2
+        width = p["y1"] - p["y0"]
+    pose, size = (cx, cy, h / 2 + 0.02), (0.05, width, h)
     if p["opens"] is not None:
         return slider(f"glass_{i}", pose, size, GLASS_LOOK, GLASS, "0 1 0" if p["axis"] == "y" else "0 0 1",
                       -0.01, (size[1] if p["axis"] == "y" else h) + 0.05, "/door_cmd", 1.0)
     geo = f"<geometry><box><size>{size[0]} {size[1]} {size[2]}</size></box></geometry>"
-    out = (f"<model name='glass_{i}'><static>true</static><pose>{pose[0]} {pose[1]} {pose[2]} 0 0 0</pose><link name='l'>"
+    out = (f"<model name='glass_{i}'><static>true</static><pose>{pose[0]} {pose[1]} {pose[2]} 0 0 {yaw}</pose><link name='l'>"
            f"<collision name='c'>{geo}</collision><visual name='v'>{geo}{GLASS_LOOK}<visibility_flags>{GLASS}</visibility_flags></visual></link></model>")
     if sill:                                      # window: visible wall below and above the glass
         for n, z, hh in (("sill", sill / 2, sill), ("lintel", h - 0.2, 0.4)):
-            out += box(f"{n}_{i}", (p["x"] + 0.12, (y0 + y1) / 2, z), (0.15, y1 - y0, hh), "0.55 0.55 0.6")
+            out += box(f"{n}_{i}", (cx + 0.12, cy, z), (0.15, width, hh), "0.55 0.55 0.6")
     return out
 
 
@@ -72,7 +83,50 @@ def mover(m):
     return slider("mover", (m["x"], m["y"], z), (0.08, 0.08, 1.0), look, None, ax, -0.01, 0.8, "/mover_cmd", 1.5)
 
 
-def drone(start=(0.0, 0.0)):
+def imu_noise_xml(scale=1.0):
+    """Gaussian noise + bias for the 250 Hz IMU (proposal Table I; doubled in S3)."""
+    if scale <= 0.0:
+        return ""
+    a_std, a_bias, a_bstd = 0.02 * scale, 0.05 * scale, 0.01 * scale
+    g_std, g_bias, g_bstd = 0.002 * scale, 0.001 * scale, 0.0005 * scale
+    axis = lambda s, b, bs: (
+        f"<noise type='gaussian'><mean>0.0</mean><stddev>{s:.6f}</stddev>"
+        f"<bias_mean>{b:.6f}</bias_mean><bias_stddev>{bs:.6f}</bias_stddev></noise>"
+    )
+    ang = "".join(f"<{ax}>{axis(g_std, g_bias, g_bstd)}</{ax}>" for ax in ("x", "y", "z"))
+    lin = "".join(f"<{ax}>{axis(a_std, a_bias, a_bstd)}</{ax}>" for ax in ("x", "y", "z"))
+    return f"<imu><angular_velocity>{ang}</angular_velocity><linear_acceleration>{lin}</linear_acceleration></imu>"
+
+
+def wind_xml(wind):
+    """Gazebo Harmonic WindEffects plugin for S3 false-alarm stress gusts."""
+    if not wind:
+        return ""
+    wx, wy, wz = wind["mean"]
+    gust = wind.get("gust_std", 1.5)
+    scale = wind.get("force_scale", 0.12)
+    return f"""<wind><linear_velocity>{wx} {wy} {wz}</linear_velocity></wind>
+<plugin filename='gz-sim-wind-effects-system' name='gz::sim::systems::WindEffects'>
+<force_approximation_scaling_factor>{scale}</force_approximation_scaling_factor>
+<horizontal>
+  <magnitude>
+    <time_for_rise>2.0</time_for_rise>
+    <sin><amplitude_percent>0.45</amplitude_percent><period>8.0</period></sin>
+    <noise type='gaussian'><mean>0.0</mean><stddev>{gust}</stddev></noise>
+  </magnitude>
+  <direction>
+    <time_for_rise>4.0</time_for_rise>
+    <sin><amplitude>25.0</amplitude><period>12.0</period></sin>
+    <noise type='gaussian'><mean>0.0</mean><stddev>0.2</stddev></noise>
+  </direction>
+</horizontal>
+<vertical>
+  <noise type='gaussian'><mean>0.0</mean><stddev>{0.25 * gust:.3f}</stddev></noise>
+</vertical>
+</plugin>"""
+
+
+def drone(start=(0.0, 0.0), imu_noise_scale=1.0):
     hid = f"<visibility_flags>{HIDDEN}</visibility_flags>"
     rotors, motors, conf = "", "", ""
     layout = [(0.13, -0.22, 1), (-0.13, 0.2, 1), (0.13, 0.22, -1), (-0.13, -0.2, -1)]
@@ -91,12 +145,12 @@ def drone(start=(0.0, 0.0)):
                  f"<momentConstant>0.016</momentConstant><direction>{d}</direction></rotor>")
     orange = "<material><ambient>1 0.45 0 1</ambient><diffuse>1 0.45 0 1</diffuse></material>"
     return f"""<model name='x3'><pose>{start[0]} {start[1]} 0.26 0 0 0</pose>
-<link name='base_link'><inertial><mass>1.5</mass><inertia><ixx>0.0347563</ixx><iyy>0.07</iyy><izz>0.0977</izz></inertia></inertial>
+<link name='base_link'><enable_wind>true</enable_wind><inertial><mass>1.5</mass><inertia><ixx>0.0347563</ixx><iyy>0.07</iyy><izz>0.0977</izz></inertia></inertial>
 <collision name='cage'><geometry><cylinder><radius>{CAGE_R}</radius><length>0.5</length></cylinder></geometry>
 <surface><friction><ode><mu>0.2</mu><mu2>0.2</mu2></ode></friction></surface></collision>
 <visual name='body'><geometry><box><size>0.22 0.16 0.08</size></box></geometry><material><ambient>0.1 0.1 0.3 1</ambient><diffuse>0.1 0.1 0.3 1</diffuse></material>{hid}</visual>
 <visual name='cage'><transparency>0.35</transparency><geometry><cylinder><radius>{CAGE_R}</radius><length>0.5</length></cylinder></geometry>{orange}{hid}</visual>
-<sensor name='imu' type='imu'><always_on>1</always_on><update_rate>250</update_rate><topic>/imu</topic></sensor>
+<sensor name='imu' type='imu'><always_on>1</always_on><update_rate>250</update_rate><topic>/imu</topic>{imu_noise_xml(imu_noise_scale)}</sensor>
 <sensor name='contact' type='contact'><always_on>1</always_on><update_rate>100</update_rate><contact><collision>cage</collision></contact></sensor>
 <sensor name='lidar' type='gpu_lidar'><pose>0 0 0.1 0 0 0</pose><topic>/lidar</topic><update_rate>10</update_rate>
 <lidar><scan><horizontal><samples>240</samples><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
@@ -121,9 +175,10 @@ def start_pose(s, seed):
     return tuple(round(float(a + b), 3) for a, b in zip(s["start"], d))
 
 
-def world(scenario, seed=0, camera=True):
+def world(scenario, seed=0, camera=True, imu_noise_scale=None):
     s, r = spec(scenario), ROOM
     start = start_pose(s, seed)
+    noise_scale = s.get("imu_noise_scale", 1.0) if imu_noise_scale is None else imu_noise_scale
     cx, cy = (r["xmin"] + r["xmax"]) / 2, (r["ymin"] + r["ymax"]) / 2
     lx, ly, h = r["xmax"] - r["xmin"], r["ymax"] - r["ymin"], r["height"]
     grey, m = "0.75 0.75 0.72", []
@@ -146,11 +201,12 @@ def world(scenario, seed=0, camera=True):
 <plugin filename='gz-sim-sensors-system' name='gz::sim::systems::Sensors'><render_engine>ogre2</render_engine></plugin>
 <plugin filename='gz-sim-imu-system' name='gz::sim::systems::Imu'/>
 <plugin filename='gz-sim-contact-system' name='gz::sim::systems::Contact'/>
+{wind_xml(s.get("wind"))}
 <scene><ambient>0.6 0.6 0.6 1</ambient><background>0.85 0.9 0.95 1</background><grid>false</grid></scene>
 <light type='directional' name='sun'><pose>0 0 10 0 0 0</pose><diffuse>0.8 0.8 0.8 1</diffuse><direction>-0.4 0.3 -0.9</direction></light>
 <model name='ground'><static>true</static><link name='l'><collision name='c'><geometry><plane><normal>0 0 1</normal></plane></geometry></collision>
 <visual name='v'><geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry><material><ambient>0.35 0.35 0.35 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material></visual></link></model>
-{''.join(m)}{drone(start)}
+{''.join(m)}{drone(start, imu_noise_scale=noise_scale)}
 {overview() if camera else ''}</world></sdf>"""
 
 

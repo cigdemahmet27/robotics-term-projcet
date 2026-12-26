@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Tables, statistics and figures for the tau calibration and E4 (rules in E4.md).
+"""Tables, statistics and figures for tau calibration, E4, and E5.
 
   ./ros.sh python3 analyze.py cal      # chooses tau_invisible, writes results/cal_table.md
   ./ros.sh python3 analyze.py e4       # writes results/e4_table.md and results/e4.png
+  ./ros.sh python3 analyze.py e5       # compares B1 (b1+permanent) vs Ours (c1+c2) -> results/e5_table.md, e5.png
 """
 import itertools
 import json
@@ -25,10 +26,14 @@ TESTED = ["time_to_goal", "legs", "repeats", "blocked_time", "phantom_m3s"]
 def load(folder):
     rows = []
     for f in sorted((RES / folder).glob("*/summary.json")):
-        w, mem, tau, seed = re.fullmatch(r"(S\d-\d+)_(\w+?)(?:_tau(\d+))?_s(\d+)", f.parent.name).groups()
+        m = re.fullmatch(r"(S\d-\d+)_(?:(oracle|b1|c1)_)?(\w+?)(?:_tau(\d+))?_s(\d+)", f.parent.name)
+        if not m:
+            continue
+        w, det, mem, tau, seed = m.groups()
+        det = det or "oracle"
         s = json.loads(f.read_text())
         s["time_to_goal"] = HORIZON if s["time_to_goal"] is None else s["time_to_goal"]
-        rows.append(dict(s, world=w, mem=mem, tau=tau and int(tau), seed=int(seed)))
+        rows.append(dict(s, world=w, det=det, mem=mem, tau=tau and int(tau), seed=int(seed)))
     return rows
 
 
@@ -86,14 +91,16 @@ def cal():
     print(text)
 
 
-def e4():
-    rows, out, pvals, names = load("e4"), [], [], []
-    for scope in ("S1", "S2"):
+def _compare(rows, scopes, pred_a, pred_b, name_a, name_b, out_prefix):
+    out, pvals = [], []
+    present = [s for s in scopes if any(r["world"].startswith(s) for r in rows)]
+    for scope in present:
         sub = [r for r in rows if r["world"].startswith(scope)]
-        a, b = ([r for r in sub if r["mem"] == m] for m in ("permanent", "c2"))
+        a, b = [r for r in sub if pred_a(r)], [r for r in sub if pred_b(r)]
         n = len({r["world"] for r in a})
-        assert {(r["world"], r["seed"]) for r in a} == {(r["world"], r["seed"]) for r in b}, "unpaired episodes"
-        out += [f"\n**{scope}: {n} test worlds, {len(a)} episodes per memory**\n", "| Metric | Permanent | C2 | C2 − permanent [95 % CI] | p (Holm) |", "|---|---|---|---|---|"]
+        assert {(r["world"], r["seed"]) for r in a} == {(r["world"], r["seed"]) for r in b}, f"unpaired episodes in {scope}"
+        out += [f"\n**{scope}: {n} test worlds, {len(a)} episodes per config**\n",
+                f"| Metric | {name_a} | {name_b} | {name_b} − {name_a} [95 % CI] | p (Holm) |", "|---|---|---|---|---|"]
         for k, name in METRICS:
             x, y = np.array(list(per_world(a, k).values())), np.array(list(per_world(b, k).values()))
             lo, hi = boot(y - x)
@@ -105,32 +112,55 @@ def e4():
     text = "\n".join(out)
     for i, p in enumerate(holm(pvals)):
         text = text.replace(f"@{i}@", f"{pvals[i]:.3f} ({p:.3f})")
-    (RES / "e4_table.md").write_text(text + "\n")
+    (RES / f"{out_prefix}_table.md").write_text(text + "\n")
     print(text)
-    figure(rows)
+    return present
 
 
-def figure(rows):
+def e4():
+    rows = load("e4")
+    _compare(rows, ("S1", "S2"), lambda r: r["mem"] == "permanent", lambda r: r["mem"] == "c2",
+             "Permanent", "C2", "e4")
+    figure(rows, ("S1", "S2"), lambda r: r["mem"] == "permanent", lambda r: r["mem"] == "c2",
+           "Permanent (Air Bumper)", "C2 (ours)", "e4.png")
+
+
+def e5():
+    rows = load("e5")
+    present = _compare(rows, ("S1", "S2", "S3"),
+                       lambda r: r["det"] == "b1" and r["mem"] == "permanent",
+                       lambda r: r["det"] == "c1" and r["mem"] == "c2",
+                       "B1 (Air Bumper)", "Ours (C1+C2)", "e5")
+    figure(rows, present,
+           lambda r: r["det"] == "b1" and r["mem"] == "permanent",
+           lambda r: r["det"] == "c1" and r["mem"] == "c2",
+           "B1 (Air Bumper)", "Ours (C1+C2)", "e5.png")
+
+
+def figure(rows, scopes, pred_a, pred_b, label_a, label_b, filename):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    show = [("goal_reached", "Goal reached"), ("blocked_time", "Blocked time [s]"), ("phantom_m3s", "Phantom volume [m³·s]"), ("repeats", "Repeated collisions")]
+    labels = {"S1": "S1 static glass", "S2": "S2 transient", "S3": "S3 stress"}
+    show = [("goal_reached", "Goal reached"), ("blocked_time", "Blocked time [s]"),
+            ("phantom_m3s", "Phantom volume [m³·s]"), ("repeats", "Repeated collisions")]
     fig, axes = plt.subplots(1, 4, figsize=(13, 3.6))
     for ax, (k, title) in zip(axes, show):
-        for i, scope in enumerate(("S1", "S2")):
-            v = [np.array(list(per_world([r for r in rows if r["world"].startswith(scope) and r["mem"] == m], k).values())) for m in ("permanent", "c2")]
-            for j, (x, c, lab) in enumerate(zip(v, ("#d95f02", "#1b6ca8"), ("Permanent (Air Bumper)", "C2 (ours)"))):
+        for i, scope in enumerate(scopes):
+            v = [np.array(list(per_world([r for r in rows if r["world"].startswith(scope) and p(r)], k).values()))
+                 for p in (pred_a, pred_b)]
+            for j, (x, c, lab) in enumerate(zip(v, ("#d95f02", "#1b6ca8"), (label_a, label_b))):
                 pos, (lo, hi) = i + (j - 0.5) * 0.38, boot(x)
                 ax.bar(pos, x.mean(), 0.34, color=c, alpha=0.75, label=lab if i == 0 else None)
                 ax.plot([pos, pos], [lo, hi], color="black", lw=1.2)
                 ax.scatter(pos + np.linspace(-0.09, 0.09, len(x)), x, s=9, color="black", alpha=0.5, zorder=3)
-        ax.set_xticks([0, 1], ["S1 static glass", "S2 transient"])
+        ax.set_xticks(range(len(scopes)), [labels[s] for s in scopes])
         ax.set_title(title, fontsize=11)
         ax.spines[["top", "right"]].set_visible(False)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
-    fig.savefig(RES / "e4.png", dpi=180)
+    fig.savefig(RES / filename, dpi=180)
 
 
 if __name__ == "__main__":
-    {"cal": cal, "e4": e4}[sys.argv[1]]()
+    {"cal": cal, "e4": e4, "e5": e5}[sys.argv[1]]()
