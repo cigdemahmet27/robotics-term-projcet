@@ -1,6 +1,6 @@
 """Runs C1 and B1 on recorded flights, without a simulator. Ground truth = cage contact sensor.
 
-  ./ros.sh python3 detector_data/replay.py detector_data/s3      (or detector_data/s4)
+  ./ros.sh python3 detector_data/replay.py detector_data/s3_cal      (or detector_data/s4_cal)
 
 An alarm within 1 s after a contact starts = detected. Alarms > 1 s away from any contact = false."""
 import glob, json, os, sys

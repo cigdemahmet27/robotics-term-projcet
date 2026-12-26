@@ -56,6 +56,8 @@ Term_projcet/
 │
 ├── 03_code/                      ← our ROS 2 code (recovery + collision memory, Gazebo demo)
 │   ├── README.md                 ⭐ how to run the demo, interfaces for the other modules
+│   ├── C1_HANDOFF.md             ⭐ what is left to do on C1 (Cumali), with a tested patch
+│   ├── detector_data/            ← recorded flights and logs for C1/B1
 │   └── demo/                     ← recorded demo videos
 │
 ├── 04_proposal/                  ← what we submit
@@ -63,7 +65,6 @@ Term_projcet/
 │   ├── Proposal_AirBumper.md         ← ⭐ the proposal text (Markdown copy)
 │   ├── Proposal_AirBumper.pdf        ← ⭐ the submitted PDF
 │   ├── TA_Feedback_Round1.md         ← TA feedback + what we changed
-│   ├── alternatives/                 ← earlier round-2 drafts (ours v1, Cumali's) + comparison
 │   └── latex/                        ← LaTeX source of the PDF
 │
 └── 05_plan/                      ← how we get from the proposal to the presentation

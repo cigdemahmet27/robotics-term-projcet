@@ -1,0 +1,51 @@
+~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/launch/logging/__init__.py:149: UserWarning: Cannot create a symlink to latest log directory: [Errno 2] No such file or directory: '~/Desktop/ROS2_Ubuntu/log/ros/latest'
+
+  warnings.warn(
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-22-02-14-534236-host-80209
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [80248]
+[INFO] [python-2]: process started with pid [80252]
+[INFO] [python-2]: process has finished cleanly [pid 80252]
+[INFO] [parameter_bridge-3]: process started with pid [80605]
+[INFO] [c1_detector-4]: process started with pid [80607]
+[INFO] [collision_memory-5]: process started with pid [80609]
+[INFO] [reaction-6]: process started with pid [80611]
+[INFO] [voxel_planner-7]: process started with pid [80613]
+[INFO] [sim_control-8]: process started with pid [80615]
+[INFO] [scenario-9]: process started with pid [80617]
+[INFO] [data_logger-10]: process started with pid [80619]
+[c1_detector-4] [INFO] [1798311737.729614628] [c1_detector]: C1 detector started
+[parameter_bridge-3] [INFO] [1798311738.575668382] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.576361938] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.580515451] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.583693506] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.584647161] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.585491484] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.588701858] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.589470229] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.590295356] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311738.613537029] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[scenario-9] [INFO] [1798311830.969855634] [scenario]: RESULT {"scenario": "S3-00", "label": "C2 (ours): forgets", "memory": "c2", "goal_reached": false, "time_to_goal": null, "collisions": 0, "hit_times": [], "door_opened_at": null, "blocked_time": 0.0, "blocked_events": 0, "false_blocked_time": 0.0, "phantom_m3s": 0.0, "phantom_weighted_m3s": 0.0, "legs": 16, "repeats": 0, "wall_hits": 0, "crashed": false, "classes": [], "seed": 1, "rtf": 0.99, "max_tilt_deg": 15.2, "episode_time": 90.1, "wind": {"mean": [-0.26, -3.4, 0.0], "gust_std": 1.57, "force_scale": 0.12}}
+[INFO] [scenario-9]: process has finished cleanly [pid 80617]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [c1_detector-4]: sending signal 'SIGINT' to process[c1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[parameter_bridge-3] [INFO] [1798311831.128131768] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[data_logger-10] [data_logger] Saved telemetry.npz (22971 IMU samples) to /tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/results/fix_s3/S3-00_c1_c2_tau240_s1
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 80605]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 80609]
+[INFO] [reaction-6]: process has finished cleanly [pid 80611]
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 80613]
+[INFO] [c1_detector-4]: process has finished cleanly [pid 80607]
+[INFO] [data_logger-10]: process has finished cleanly [pid 80619]
+[INFO] [gz-1]: process has finished cleanly [pid 80248]
+[ERROR] [sim_control-8]: process[sim_control-8] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [sim_control-8]: sending signal 'SIGTERM' to process[sim_control-8]
+[ERROR] [sim_control-8]: process[sim_control-8] failed to terminate '10.0' seconds after receiving 'SIGTERM', escalating to 'SIGKILL'
+[INFO] [sim_control-8]: sending signal 'SIGKILL' to process[sim_control-8]
+[ERROR] [sim_control-8]: process has died [pid 80615, exit code -9, cmd '/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/bump_memory/lib/bump_memory/sim_control --ros-args --params-file /tmp/launch_params_6zob0p_a --params-file /tmp/launch_params_z12d6zzv'].

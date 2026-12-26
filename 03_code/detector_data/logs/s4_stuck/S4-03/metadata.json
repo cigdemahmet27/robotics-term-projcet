@@ -1,0 +1,20 @@
+{
+  "scenario": "S4-03",
+  "detector": "b1",
+  "memory": "permanent",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 1.0,
+  "wind": null,
+  "approach": {
+    "speed": 0.2,
+    "angle_deg": 0.0
+  },
+  "samples": {
+    "imu": 9617,
+    "odom": 1924,
+    "cmd_vel": 1923,
+    "contacts": 6847,
+    "collision_events": 0
+  }
+}

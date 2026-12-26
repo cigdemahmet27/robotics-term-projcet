@@ -1,0 +1,53 @@
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-21-54-57-837044-host-68662
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [68688]
+[INFO] [python-2]: process started with pid [68690]
+[gz-1] [1;31m[Err] [JointFeatures.cc:175] [0m[1;31mVelocity control does not respect positional limits of [0m[1;31mjoints if these joints do not have an effort limit. Please, [0m[1;31mset min and max effort for joint [[0m[1;31mfix[0m[1;31m] to values about -1e6 and 1e6 (or higher if working with [0m[1;31mheavy links).[0m[1;31m[0m
+[INFO] [python-2]: process has finished cleanly [pid 68690]
+[INFO] [parameter_bridge-3]: process started with pid [69173]
+[INFO] [c1_detector-4]: process started with pid [69175]
+[INFO] [collision_memory-5]: process started with pid [69177]
+[INFO] [reaction-6]: process started with pid [69179]
+[INFO] [voxel_planner-7]: process started with pid [69181]
+[INFO] [sim_control-8]: process started with pid [69183]
+[INFO] [scenario-9]: process started with pid [69185]
+[INFO] [data_logger-10]: process started with pid [69187]
+[c1_detector-4] [INFO] [1798311300.956421397] [c1_detector]: C1 detector started
+[parameter_bridge-3] [INFO] [1798311301.815248484] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.816015463] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.819663768] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.821761273] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.823289508] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.823934242] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.826375606] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.827461154] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.828404483] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798311301.841856231] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[parameter_bridge-3] [INFO] [1798311303.352832009] [ros_gz_bridge]: Passing message from ROS std_msgs/msg/Float64 to Gazebo gz.msgs.Double (showing msg only once per type)
+[c1_detector-4] [WARN] [1798311308.159910470] [c1_detector]: C1 impact alarm: score=606.845 direction=(0.972, -0.169, 0.164)
+[reaction-6] [INFO] [1798311308.181696788] [reaction]: recover [3.88 1.66 1.19] -> [3.2  1.66 1.08] (D=0.70 m)
+[collision_memory-5] [INFO] [1798311308.195709322] [collision_memory]: [c2] mark at [4.27 1.59 1.26] class=visible hits=1 lethal=False
+[scenario-9] [INFO] [1798311363.835245684] [scenario]: RESULT {"scenario": "S2-02", "label": "C2 (ours): forgets", "memory": "c2", "goal_reached": true, "time_to_goal": 17.2, "collisions": 1, "hit_times": [4.8], "door_opened_at": null, "blocked_time": 1.5, "blocked_events": 2, "false_blocked_time": 0.0, "phantom_m3s": 1.855, "phantom_weighted_m3s": 0.514, "legs": 5, "repeats": 0, "wall_hits": 0, "crashed": false, "classes": [], "seed": 1, "rtf": 0.99, "max_tilt_deg": 12.5, "episode_time": 60.0}
+[INFO] [scenario-9]: process has finished cleanly [pid 69185]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [c1_detector-4]: sending signal 'SIGINT' to process[c1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[parameter_bridge-3] [INFO] [1798311364.047919839] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[data_logger-10] [data_logger] Saved telemetry.npz (15441 IMU samples) to /tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/results/fix_nav/S2-02_c1_c2_tau240_s1
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 69173]
+[INFO] [gz-1]: process has finished cleanly [pid 68688]
+[INFO] [c1_detector-4]: process has finished cleanly [pid 69175]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 69177]
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 69181]
+[INFO] [reaction-6]: process has finished cleanly [pid 69179]
+[INFO] [data_logger-10]: process has finished cleanly [pid 69187]
+[ERROR] [sim_control-8]: process[sim_control-8] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [sim_control-8]: sending signal 'SIGTERM' to process[sim_control-8]
+[ERROR] [sim_control-8]: process[sim_control-8] failed to terminate '10.0' seconds after receiving 'SIGTERM', escalating to 'SIGKILL'
+[INFO] [sim_control-8]: sending signal 'SIGKILL' to process[sim_control-8]
+[ERROR] [sim_control-8]: process has died [pid 69183, exit code -9, cmd '/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/bump_memory/lib/bump_memory/sim_control --ros-args --params-file /tmp/launch_params_8va6bpvy --params-file /tmp/launch_params_co01ym38'].

@@ -1,0 +1,47 @@
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-22-08-59-873933-host-90472
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [90595]
+[INFO] [python-2]: process started with pid [90597]
+[INFO] [python-2]: process has finished cleanly [pid 90597]
+[INFO] [parameter_bridge-3]: process started with pid [90756]
+[INFO] [c1_detector-4]: process started with pid [90758]
+[INFO] [collision_memory-5]: process started with pid [90760]
+[INFO] [reaction-6]: process started with pid [90762]
+[INFO] [voxel_planner-7]: process started with pid [90764]
+[INFO] [sim_control-8]: process started with pid [90766]
+[INFO] [scenario-9]: process started with pid [90768]
+[INFO] [data_logger-10]: process started with pid [90770]
+[c1_detector-4] [INFO] [1798312142.796533311] [c1_detector]: C1 detector started
+[parameter_bridge-3] [INFO] [1798312143.661069789] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.662163956] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.667568440] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.670626221] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.671692910] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.672422156] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.675079255] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.675889973] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.676934719] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312143.703635052] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[c1_detector-4] [WARN] [1798312150.838161400] [c1_detector]: C1 stall alarm: score=0.749 direction=(0.997, 0.000, -0.074)
+[reaction-6] [INFO] [1798312150.855589917] [reaction]: recover [ 2.26 -0.33  1.16] -> [ 1.46 -0.33  1.22] (D=2.10 m)
+[collision_memory-5] [INFO] [1798312150.860527736] [collision_memory]: [permanent] mark at [ 2.66 -0.33  1.13] class=invisible hits=1 lethal=True
+[scenario-9] [INFO] [1798312153.971107990] [scenario]: RESULT {"scenario": "S4-12", "label": "Air Bumper: permanent memory", "memory": "permanent", "goal_reached": false, "time_to_goal": null, "collisions": 1, "hit_times": [4.0], "door_opened_at": null, "blocked_time": 0.0, "blocked_events": 0, "false_blocked_time": 0.0, "phantom_m3s": 0.0, "phantom_weighted_m3s": 0.0, "legs": 0, "repeats": 0, "wall_hits": 0, "crashed": false, "classes": ["invisible"], "seed": 1, "rtf": 0.99, "max_tilt_deg": 12.7, "episode_time": 7.1, "approach_speed": 1.0, "approach_angle_deg": 0.0}
+[INFO] [scenario-9]: process has finished cleanly [pid 90768]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [c1_detector-4]: sending signal 'SIGINT' to process[c1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[parameter_bridge-3] [INFO] [1798312154.136815297] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[data_logger-10] [data_logger] Saved telemetry.npz (2598 IMU samples) to /tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/results/stall_only/S4-12_c1_permanent_s1
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 90756]
+[INFO] [gz-1]: process has finished cleanly [pid 90595]
+[INFO] [data_logger-10]: process has finished cleanly [pid 90770]
+[INFO] [reaction-6]: process has finished cleanly [pid 90762]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 90760]
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 90764]
+[INFO] [c1_detector-4]: process has finished cleanly [pid 90758]
+[INFO] [sim_control-8]: process has finished cleanly [pid 90766]

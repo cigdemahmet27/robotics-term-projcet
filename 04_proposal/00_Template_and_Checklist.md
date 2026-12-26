@@ -11,9 +11,9 @@ The feedback is in [`TA_Feedback_Round1.md`](TA_Feedback_Round1.md).
 - [x] **Gentle contacts:** C1 now has an impact channel (0.1 s) and a stall channel (0.5 s, velocity deficit + tracking-error growth), each calibrated at α/2. New core experiment E2 (low-speed sweep 0.1–1.0 m/s, set S4). C2 speed limit is now v_safe = the lowest speed C1 detects reliably in E2, with a fallback (invisible marks lethal at the first hit)
 - [x] Alarm events defined (decision every 0.1 s, 0.5 s lockout), which fixes the sliding vs. non-overlapping window mismatch
 - [x] Timeline replaced with the remaining weeks (7–29 Dec); fallback B1 + C1 + E1–E3
-- [x] Merged with Cumali's draft (corrected v_safe rule, class-specific fallback, no relaxed threshold, training range, third question); comparison in [`alternatives/README.md`](alternatives/README.md)
+- [x] Merged with Cumali's draft (corrected v_safe rule, class-specific fallback, no relaxed threshold, training range, third question); the drafts and the comparison are in the git history
 - [x] Cumali's final edits (`proposal_round2_final`) checked; consistency fixes applied: S3 = 20 worlds (whole-world split), S4 split 10/10/20 per speed and angle (v_safe set on calibration, TPR reported on test, ≥ 29/30 rule), exact binomial intervals for TPR, stall threshold calibrated with gusts, Air Bumper's own "fails to reach target velocity" note cited, E4 seeds, budget recomputed (23 h, ≈220 episodes)
-- [x] `latex/proposal_round2_final.tex` = `latex/proposal.tex`, and `proposal_round2_final.pdf` = `Proposal_AirBumper.pdf`
+- [x] One final version only: `latex/proposal.tex` and `Proposal_AirBumper.pdf` (identical copies and older drafts removed on 26.12.2026)
 - [x] PDF rebuilt: **body 4 pages, references on page 5** ✅ (limit: 4 + 1); Tables I–V in citation order, each in its own section
 - [ ] ⚠️ Egemen reviews the merged version
 - [ ] Everyone reads the revised PDF before the round-2 submission

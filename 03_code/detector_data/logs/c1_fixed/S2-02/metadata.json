@@ -1,0 +1,17 @@
+{
+  "scenario": "S2-02",
+  "detector": "c1",
+  "memory": "c2",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 1.0,
+  "wind": null,
+  "approach": null,
+  "samples": {
+    "imu": 15441,
+    "odom": 3089,
+    "cmd_vel": 3086,
+    "contacts": 51,
+    "collision_events": 1
+  }
+}

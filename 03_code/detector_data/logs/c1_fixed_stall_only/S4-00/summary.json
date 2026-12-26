@@ -1,0 +1,30 @@
+{
+  "scenario": "S4-00",
+  "label": "Air Bumper: permanent memory",
+  "memory": "permanent",
+  "goal_reached": false,
+  "time_to_goal": null,
+  "collisions": 1,
+  "hit_times": [
+    22.5
+  ],
+  "door_opened_at": null,
+  "blocked_time": 0.0,
+  "blocked_events": 0,
+  "false_blocked_time": 0.0,
+  "phantom_m3s": 0.0,
+  "phantom_weighted_m3s": 0.0,
+  "legs": 0,
+  "repeats": 0,
+  "wall_hits": 0,
+  "crashed": false,
+  "classes": [
+    "invisible"
+  ],
+  "seed": 1,
+  "rtf": 0.98,
+  "max_tilt_deg": 10.6,
+  "episode_time": 25.5,
+  "approach_speed": 0.1,
+  "approach_angle_deg": 0.0
+}

@@ -1,0 +1,71 @@
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-22-08-40-579624-host-89709
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [89721]
+[INFO] [python-2]: process started with pid [89723]
+[INFO] [python-2]: process has finished cleanly [pid 89723]
+[INFO] [parameter_bridge-3]: process started with pid [89881]
+[INFO] [c1_detector-4]: process started with pid [89883]
+[INFO] [collision_memory-5]: process started with pid [89885]
+[INFO] [reaction-6]: process started with pid [89887]
+[INFO] [voxel_planner-7]: process started with pid [89889]
+[INFO] [sim_control-8]: process started with pid [89891]
+[INFO] [scenario-9]: process started with pid [89893]
+[INFO] [data_logger-10]: process started with pid [89895]
+[c1_detector-4] [INFO] [1798312123.721808890] [c1_detector]: C1 detector started
+[parameter_bridge-3] [INFO] [1798312124.603485226] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.670393261] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.675295276] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.677591878] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.678586744] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.680307209] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.684514638] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.685723755] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.687190506] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312124.703703179] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[c1_detector-4] [WARN] [1798312135.669218065] [c1_detector]: C1 stall alarm: score=0.628 direction=(0.706, 0.707, -0.020)
+[collision_memory-5] [INFO] [1798312135.690211701] [collision_memory]: [permanent] mark at [2.17 1.04 1.19] class=invisible hits=1 lethal=True
+[reaction-6] [INFO] [1798312135.698104747] [reaction]: recover [1.89 0.76 1.19] -> [1.33 0.2  1.21] (D=3.12 m)
+[scenario-9] [INFO] [1798312138.906084285] [scenario]: RESULT {"scenario": "S4-08", "label": "Air Bumper: permanent memory", "memory": "permanent", "goal_reached": false, "time_to_goal": null, "collisions": 1, "hit_times": [7.8], "door_opened_at": null, "blocked_time": 0.0, "blocked_events": 0, "false_blocked_time": 0.0, "phantom_m3s": 0.0, "phantom_weighted_m3s": 0.0, "legs": 0, "repeats": 0, "wall_hits": 0, "crashed": false, "classes": ["invisible"], "seed": 1, "rtf": 0.98, "max_tilt_deg": 10.2, "episode_time": 10.9, "approach_speed": 0.3, "approach_angle_deg": 45.0}
+[INFO] [scenario-9]: process has finished cleanly [pid 89893]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [c1_detector-4]: sending signal 'SIGINT' to process[c1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[reaction-6] Traceback (most recent call last):
+[reaction-6]   File "/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/bump_memory/lib/bump_memory/reaction", line 33, in <module>
+[reaction-6]     sys.exit(load_entry_point('bump-memory', 'console_scripts', 'reaction')())
+[reaction-6]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[reaction-6]   File "/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/build/bump_memory/bump_memory/reaction.py", line 52, in main
+[reaction-6]     spin(Reaction)
+[reaction-6]   File "/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/build/bump_memory/bump_memory/util.py", line 79, in spin
+[reaction-6]     rclpy.spin(node)
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[reaction-6]     executor.spin_once()
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[reaction-6]     self._spin_once_impl(timeout_sec)
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/executors.py", line 918, in _spin_once_impl
+[reaction-6]     raise handler.exception()
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[reaction-6]     result = coro.send(None)
+[reaction-6]              ^^^^^^^^^^^^^^^
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/executors.py", line 584, in handler
+[reaction-6]     call_coroutine = take_from_wait_list(entity)
+[reaction-6]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[reaction-6]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/executors.py", line 470, in _take_subscription
+[reaction-6]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[reaction-6]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[reaction-6] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[parameter_bridge-3] [INFO] [1798312139.061573037] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[data_logger-10] [data_logger] Saved telemetry.npz (3545 IMU samples) to /tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/results/stall_only/S4-08_c1_permanent_s1
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 89881]
+[INFO] [gz-1]: process has finished cleanly [pid 89721]
+[INFO] [c1_detector-4]: process has finished cleanly [pid 89883]
+[INFO] [sim_control-8]: process has finished cleanly [pid 89891]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 89885]
+[ERROR] [reaction-6]: process has died [pid 89887, exit code 1, cmd '/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/bump_memory/lib/bump_memory/reaction --ros-args --params-file /tmp/launch_params_b465t61x --params-file /tmp/launch_params_vfyrd_fr'].
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 89889]
+[INFO] [data_logger-10]: process has finished cleanly [pid 89895]

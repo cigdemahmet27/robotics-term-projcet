@@ -13,6 +13,7 @@ data/raw/
 *.mcap
 *.db3
 logs/
+!03_code/detector_data/logs/
 
 # LaTeX build files
 *.aux

@@ -5,8 +5,8 @@ Team: Egemen Çevik (150220012), Cumali Sarı (150230038), Ahmet Enes Çiğdem (
 
 > The submitted version is [`Proposal_AirBumper.pdf`](Proposal_AirBumper.pdf), with source in `latex/proposal.tex`. This Markdown copy is kept in sync for easy reading, and its Tables I–V match the PDF.
 > Round 2 addresses the TA's feedback ([`TA_Feedback_Round1.md`](TA_Feedback_Round1.md)): core vs. additional experiments, Tables I–V cited in the text, and a slow-contact channel plus a low-speed study (E2) for C1.
-> This is the **merged** round-2 version: our revision plus the corrected parts from Cumali's draft. Both earlier drafts are in [`alternatives/`](alternatives/README.md).
-> **Final** (06.12.2026): Cumali's final edits plus the consistency fixes are also in `latex/proposal_round2_final.tex` / `proposal_round2_final.pdf`, which are identical to `latex/proposal.tex` / `Proposal_AirBumper.pdf`.
+> This is the **merged** round-2 version: our revision plus the corrected parts from Cumali's draft. Earlier drafts are in the git history.
+> **Final** (06.12.2026): Cumali's final edits plus the consistency fixes are in `latex/proposal.tex` / `Proposal_AirBumper.pdf`.
 
 ## 1. Problem description and primary reference paper
 

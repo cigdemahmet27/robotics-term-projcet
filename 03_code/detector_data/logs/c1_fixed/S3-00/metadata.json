@@ -1,0 +1,25 @@
+{
+  "scenario": "S3-00",
+  "detector": "c1",
+  "memory": "c2",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 2.0,
+  "wind": {
+    "mean": [
+      -0.26,
+      -3.4,
+      0.0
+    ],
+    "gust_std": 1.57,
+    "force_scale": 0.12
+  },
+  "approach": null,
+  "samples": {
+    "imu": 22971,
+    "odom": 4594,
+    "cmd_vel": 4593,
+    "contacts": 0,
+    "collision_events": 0
+  }
+}

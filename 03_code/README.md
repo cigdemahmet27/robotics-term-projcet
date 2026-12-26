@@ -52,9 +52,9 @@ Protocol, results and limits: [`E4.md`](E4.md). τ_invisible = 240 s was chosen 
 ./ros.sh python3 analyze.py e4                       # table, statistics, figure
 ```
 
-## Detector recordings and first C1/B1 results
+## Detector recordings
 
-19 recorded flights and a script that runs C1 and B1 on them without a simulator: [`detector_data/`](detector_data/README.md).
+Recorded flights and scripts that run and calibrate C1 and B1 on them without a simulator: [`detector_data/`](detector_data/README.md). Open C1 work: [`C1_HANDOFF.md`](C1_HANDOFF.md).
 
 ## What is where
 

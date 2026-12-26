@@ -1,0 +1,17 @@
+{
+  "scenario": "detour",
+  "detector": "c1",
+  "memory": "c2",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 1.0,
+  "wind": null,
+  "approach": null,
+  "samples": {
+    "imu": 15427,
+    "odom": 3086,
+    "cmd_vel": 3080,
+    "contacts": 43,
+    "collision_events": 1
+  }
+}

@@ -1,0 +1,16 @@
+[1/16] detour b1 c2 240 1: ok goal=17.3 legs=7 hits=1 rep=0 wall=0 blocked=0.2 classes=['invisible'] crash=False rtf=0.99
+[2/16] detour c1 c2 240 1: ok goal=22.0 legs=7 hits=1 rep=0 wall=0 blocked=0.2 classes=['invisible'] crash=False rtf=0.99
+[3/16] door b1 c2 240 1: ok goal=None legs=0 hits=2 rep=1 wall=0 blocked=81.8 classes=['invisible'] crash=False rtf=0.99
+[4/16] door c1 c2 240 1: ok goal=43.9 legs=4 hits=3 rep=1 wall=0 blocked=0.2 classes=['invisible', 'invisible', 'invisible'] crash=False rtf=0.99
+[5/16] S1-00 b1 c2 240 1: ok goal=16.5 legs=8 hits=1 rep=0 wall=0 blocked=0.2 classes=['invisible'] crash=False rtf=0.99
+[6/16] S1-00 c1 c2 240 1: ok goal=16.5 legs=8 hits=1 rep=0 wall=0 blocked=0.2 classes=['invisible'] crash=False rtf=0.99
+[7/16] S1-03 b1 c2 240 1: ok goal=16.9 legs=7 hits=1 rep=0 wall=0 blocked=0.3 classes=['invisible'] crash=False rtf=0.99
+[8/16] S1-03 c1 c2 240 1: ok goal=22.6 legs=7 hits=1 rep=0 wall=0 blocked=0.1 classes=['invisible'] crash=False rtf=0.99
+[9/16] S1-09 b1 c2 240 1: ok goal=15.3 legs=8 hits=1 rep=0 wall=0 blocked=0.1 classes=['invisible'] crash=False rtf=0.99
+[10/16] S1-09 c1 c2 240 1: ok goal=15.2 legs=8 hits=1 rep=0 wall=0 blocked=0.1 classes=['invisible'] crash=False rtf=0.99
+[11/16] S2-02 b1 c2 240 1: ok goal=17.8 legs=9 hits=1 rep=0 wall=0 blocked=1.6 classes=[] crash=False rtf=0.99
+[12/16] S2-02 c1 c2 240 1: ok goal=17.7 legs=9 hits=1 rep=0 wall=0 blocked=1.6 classes=[] crash=False rtf=0.99
+[13/16] S2-04 b1 c2 240 1: ok goal=9.6 legs=7 hits=1 rep=0 wall=0 blocked=0.1 classes=['unseen'] crash=False rtf=0.99
+[14/16] S2-04 c1 c2 240 1: ok goal=14.8 legs=6 hits=1 rep=0 wall=0 blocked=0.1 classes=['unseen'] crash=False rtf=0.99
+[15/16] S2-05 b1 c2 240 1: ok goal=14.0 legs=8 hits=2 rep=0 wall=0 blocked=0.2 classes=['unseen', 'unseen'] crash=False rtf=0.99
+[16/16] S2-05 c1 c2 240 1: ok goal=18.7 legs=7 hits=2 rep=0 wall=0 blocked=0.0 classes=['unseen', 'unseen'] crash=False rtf=0.99

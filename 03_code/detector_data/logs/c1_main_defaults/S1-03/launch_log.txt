@@ -1,0 +1,494 @@
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-21-11-14-506662-host-16029
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [16112]
+[INFO] [python-2]: process started with pid [16115]
+[INFO] [python-2]: process has finished cleanly [pid 16115]
+[INFO] [parameter_bridge-3]: process started with pid [16580]
+[INFO] [c1_detector-4]: process started with pid [16584]
+[INFO] [collision_memory-5]: process started with pid [16586]
+[INFO] [reaction-6]: process started with pid [16588]
+[INFO] [voxel_planner-7]: process started with pid [16590]
+[INFO] [sim_control-8]: process started with pid [16592]
+[INFO] [scenario-9]: process started with pid [16594]
+[INFO] [data_logger-10]: process started with pid [16596]
+[c1_detector-4] [INFO] [1798308678.482713630] [c1_detector]: C1 detector started
+[parameter_bridge-3] [INFO] [1798308679.305095034] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.328984447] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.333513009] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.337325958] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.339069651] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.339698498] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.348119969] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.351786448] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.354958437] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798308679.367197108] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[c1_detector-4] [WARN] [1798308679.869960074] [c1_detector]: C1 stall alarm: score=1.762 direction=(-0.004, -0.033, 0.999)
+[collision_memory-5] [INFO] [1798308679.899108295] [collision_memory]: [c2] mark at [ 0.08 -1.09  0.81] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308679.900859811] [reaction]: recover [ 0.08 -1.08  0.41] -> [ 0.08 -1.05 -0.39] (D=inf m)
+[c1_detector-4] [WARN] [1798308688.532860136] [c1_detector]: C1 impact alarm: score=4.409 direction=(0.999, -0.028, 0.018)
+[collision_memory-5] [INFO] [1798308688.533504153] [collision_memory]: [c2] mark at [ 0.95 -0.06  1.21] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308688.534019843] [reaction]: recover [ 0.55 -0.05  1.2 ] -> [-0.25 -0.02  1.18] (D=1.96 m)
+[c1_detector-4] [WARN] [1798308689.035777452] [c1_detector]: C1 stall alarm: score=3.621 direction=(-0.969, 0.014, -0.248)
+[collision_memory-5] [INFO] [1798308689.036452002] [collision_memory]: [c2] mark at [ 0.23 -0.04  1.1 ] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308689.037035359] [reaction]: recover [ 0.62 -0.04  1.2 ] -> [ 1.39 -0.06  1.4 ] (D=2.06 m)
+[c1_detector-4] [WARN] [1798308689.540685776] [c1_detector]: C1 stall alarm: score=4.959 direction=(0.999, -0.033, -0.021)
+[collision_memory-5] [INFO] [1798308689.541368895] [collision_memory]: [c2] mark at [ 0.95 -0.06  1.21] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308689.541668502] [reaction]: recover [ 0.37 -0.04  1.19] -> [-0.42 -0.01  1.21] (D=1.76 m)
+[c1_detector-4] [WARN] [1798308690.045118574] [c1_detector]: C1 stall alarm: score=4.828 direction=(0.892, -0.028, 0.452)
+[collision_memory-5] [INFO] [1798308690.045175116] [collision_memory]: [c2] mark at [ 0.95 -0.06  1.21] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308690.045565027] [reaction]: recover [ 0.4  -0.04  1.18] -> [-0.31 -0.01  0.82] (D=1.76 m)
+[c1_detector-4] [WARN] [1798308690.951618056] [c1_detector]: C1 impact alarm: score=3.465 direction=(0.539, 0.298, 0.788)
+[collision_memory-5] [INFO] [1798308690.951998687] [collision_memory]: [c2] mark at [ 0.23 -0.04  1.1 ] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308690.952803689] [reaction]: recover [-0.2  -0.02  0.9 ] -> [-0.61 -0.25  0.28] (D=1.26 m)
+[c1_detector-4] [WARN] [1798308691.859029651] [c1_detector]: C1 impact alarm: score=9.787 direction=(0.420, 0.600, 0.681)
+[reaction-6] [INFO] [1798308691.859595960] [reaction]: recover [-0.59 -0.12  0.46] -> [-0.84 -0.55 -0.04] (D=0.84 m)
+[collision_memory-5] [INFO] [1798308691.859727623] [collision_memory]: [c2] mark at [-0.42  0.12  0.73] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308692.361732380] [c1_detector]: C1 impact alarm: score=326.225 direction=(-0.193, -0.195, -0.962)
+[reaction-6] [INFO] [1798308692.362213759] [reaction]: recover [-0.7  -0.25  0.25] -> [-0.4  -0.09  0.84] (D=0.62 m)
+[collision_memory-5] [INFO] [1798308692.362270377] [collision_memory]: [c2] mark at [-0.78 -0.33 -0.13] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308692.865779325] [c1_detector]: C1 stall alarm: score=2.496 direction=(0.767, 0.642, -0.004)
+[collision_memory-5] [INFO] [1798308692.866189815] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308692.866722862] [reaction]: recover [-0.71 -0.32  0.38] -> [-0.96 -0.7   0.38] (D=0.60 m)
+[c1_detector-4] [WARN] [1798308693.369195434] [c1_detector]: C1 stall alarm: score=2.744 direction=(-0.746, -0.656, -0.117)
+[collision_memory-5] [INFO] [1798308693.370068178] [collision_memory]: [c2] mark at [-0.9  -0.56  0.48] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308693.370258507] [reaction]: recover [-0.6  -0.3   0.53] -> [0.02 0.17 0.62] (D=0.80 m)
+[c1_detector-4] [WARN] [1798308693.873324356] [c1_detector]: C1 stall alarm: score=4.164 direction=(0.701, 0.649, -0.298)
+[collision_memory-5] [INFO] [1798308693.873747070] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308693.874695034] [reaction]: recover [-0.65 -0.39  0.55] -> [-1.   -0.83  0.75] (D=0.70 m)
+[c1_detector-4] [WARN] [1798308694.384234460] [c1_detector]: C1 stall alarm: score=4.500 direction=(-0.773, -0.629, -0.083)
+[collision_memory-5] [INFO] [1798308694.384726644] [collision_memory]: [c2] mark at [-0.9  -0.56  0.48] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308694.385286527] [reaction]: recover [-0.44 -0.28  0.56] -> [0.18 0.2  0.62] (D=0.92 m)
+[collision_memory-5] [INFO] [1798308694.886766705] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=3 lethal=True
+[c1_detector-4] [WARN] [1798308694.886764689] [c1_detector]: C1 stall alarm: score=5.156 direction=(0.701, 0.649, -0.295)
+[reaction-6] [INFO] [1798308694.887130460] [reaction]: recover [-0.49 -0.37  0.55] -> [-0.97 -0.85  0.78] (D=0.90 m)
+[c1_detector-4] [WARN] [1798308695.389222933] [c1_detector]: C1 stall alarm: score=5.390 direction=(-0.786, -0.592, -0.178)
+[collision_memory-5] [INFO] [1798308695.389654561] [collision_memory]: [c2] mark at [-0.9  -0.56  0.48] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308695.390182024] [reaction]: recover [-0.31 -0.27  0.55] -> [0.32 0.19 0.68] (D=1.02 m)
+[c1_detector-4] [WARN] [1798308695.893196689] [c1_detector]: C1 stall alarm: score=5.360 direction=(0.736, 0.605, -0.304)
+[collision_memory-5] [INFO] [1798308695.893483524] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308695.893631265] [reaction]: recover [-0.38 -0.36  0.55] -> [-0.91 -0.83  0.78] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308696.399440436] [c1_detector]: C1 stall alarm: score=5.586 direction=(-0.779, -0.562, -0.279)
+[collision_memory-5] [INFO] [1798308696.399691577] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308696.400261689] [reaction]: recover [-0.22 -0.27  0.56] -> [0.41 0.17 0.78] (D=1.12 m)
+[c1_detector-4] [WARN] [1798308696.901609241] [c1_detector]: C1 stall alarm: score=5.359 direction=(0.738, 0.615, -0.276)
+[reaction-6] [INFO] [1798308696.901824131] [reaction]: recover [-0.3  -0.36  0.58] -> [-0.85 -0.84  0.8 ] (D=1.10 m)
+[collision_memory-5] [INFO] [1798308696.901918213] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308697.404065110] [c1_detector]: C1 stall alarm: score=5.393 direction=(-0.750, -0.583, -0.312)
+[collision_memory-5] [INFO] [1798308697.404770558] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308697.405283445] [reaction]: recover [-0.15 -0.28  0.61] -> [0.45 0.18 0.86] (D=1.22 m)
+[c1_detector-4] [WARN] [1798308697.907915344] [c1_detector]: C1 stall alarm: score=5.481 direction=(0.727, 0.633, -0.267)
+[collision_memory-5] [INFO] [1798308697.907929041] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308697.908857262] [reaction]: recover [-0.25 -0.38  0.64] -> [-0.8  -0.87  0.85] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308698.415029127] [c1_detector]: C1 stall alarm: score=5.244 direction=(0.720, 0.512, 0.468)
+[collision_memory-5] [INFO] [1798308698.415213600] [collision_memory]: [c2] mark at [ 0.23 -0.04  1.1 ] class=invisible hits=3 lethal=True
+[reaction-6] [INFO] [1798308698.415851736] [reaction]: recover [-0.13 -0.3   0.67] -> [-0.68 -0.7   0.31] (D=1.22 m)
+[c1_detector-4] [WARN] [1798308699.402638735] [c1_detector]: C1 impact alarm: score=7.583 direction=(0.527, 0.123, 0.841)
+[collision_memory-5] [INFO] [1798308699.403099308] [collision_memory]: [c2] mark at [-0.36 -0.61  0.72] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308699.403292211] [reaction]: recover [-0.57 -0.66  0.38] -> [-0.9  -0.77 -0.24] (D=0.86 m)
+[c1_detector-4] [WARN] [1798308699.963513864] [c1_detector]: C1 impact alarm: score=3.146 direction=(-0.246, -0.105, -0.964)
+[reaction-6] [INFO] [1798308699.964940826] [reaction]: recover [-0.74 -0.77  0.25] -> [-0.46 -0.73  0.9 ] (D=0.70 m)
+[collision_memory-5] [INFO] [1798308699.964982189] [collision_memory]: [c2] mark at [-0.84 -0.82 -0.14] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308700.470720934] [c1_detector]: C1 stall alarm: score=2.623 direction=(0.986, 0.161, 0.052)
+[collision_memory-5] [INFO] [1798308700.471943162] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=invisible hits=3 lethal=True
+[reaction-6] [INFO] [1798308700.472570634] [reaction]: recover [-0.79 -0.8   0.39] -> [-1.34 -0.93  0.36] (D=0.70 m)
+[c1_detector-4] [WARN] [1798308700.971122952] [c1_detector]: C1 stall alarm: score=2.623 direction=(-0.968, -0.206, -0.143)
+[collision_memory-5] [INFO] [1798308700.971405943] [collision_memory]: [c2] mark at [-1.1  -0.88  0.5 ] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308700.973817785] [reaction]: recover [-0.71 -0.8   0.55] -> [ 0.06 -0.68  0.65] (D=0.70 m)
+[c1_detector-4] [WARN] [1798308701.476220805] [c1_detector]: C1 stall alarm: score=4.609 direction=(0.952, 0.172, -0.253)
+[collision_memory-5] [INFO] [1798308701.476669524] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=4 lethal=True
+[reaction-6] [INFO] [1798308701.477235671] [reaction]: recover [-0.91 -0.84  0.56] -> [-0.92 -0.91  0.66] (D=0.50 m)
+[c1_detector-4] [WARN] [1798308702.006908363] [c1_detector]: C1 stall alarm: score=2.131 direction=(0.177, -0.683, 0.708)
+[collision_memory-5] [INFO] [1798308702.007327133] [collision_memory]: [c2] mark at [-0.65 -1.1   0.93] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308702.007448685] [reaction]: recover [-0.72 -0.83  0.65] -> [-0.72 -0.37  0.16] (D=0.70 m)
+[c1_detector-4] [WARN] [1798308702.509094487] [c1_detector]: C1 stall alarm: score=2.131 direction=(-0.353, 0.927, -0.126)
+[collision_memory-5] [INFO] [1798308702.509639772] [collision_memory]: [c2] mark at [-0.9  -0.56  0.48] class=unseen hits=4 lethal=True
+[reaction-6] [INFO] [1798308702.510618813] [reaction]: recover [-0.61 -0.84  0.67] -> [-0.28 -1.52  0.76] (D=0.80 m)
+[c1_detector-4] [WARN] [1798308703.016528703] [c1_detector]: C1 stall alarm: score=3.575 direction=(0.280, -0.951, -0.133)
+[collision_memory-5] [INFO] [1798308703.016635353] [collision_memory]: [c2] mark at [-0.47 -1.1   0.51] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308703.018715830] [reaction]: recover [-0.58 -0.72  0.56] -> [-0.74 -0.02  0.66] (D=0.88 m)
+[c1_detector-4] [WARN] [1798308703.517616078] [c1_detector]: C1 stall alarm: score=5.276 direction=(-0.402, 0.905, -0.142)
+[reaction-6] [INFO] [1798308703.518149105] [reaction]: recover [-0.46 -0.84  0.55] -> [-0.12 -1.53  0.66] (D=1.00 m)
+[collision_memory-5] [INFO] [1798308703.518161778] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=5 lethal=True
+[c1_detector-4] [WARN] [1798308704.020576270] [c1_detector]: C1 stall alarm: score=5.859 direction=(0.380, -0.896, -0.229)
+[collision_memory-5] [INFO] [1798308704.020818437] [collision_memory]: [c2] mark at [-0.47 -1.1   0.51] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308704.021231817] [reaction]: recover [-0.49 -0.73  0.55] -> [-0.75 -0.06  0.72] (D=0.98 m)
+[collision_memory-5] [INFO] [1798308704.524341513] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=6 lethal=True
+[c1_detector-4] [WARN] [1798308704.524368828] [c1_detector]: C1 stall alarm: score=5.598 direction=(-0.472, 0.867, -0.162)
+[reaction-6] [INFO] [1798308704.525278386] [reaction]: recover [-0.39 -0.84  0.57] -> [-0.   -1.52  0.69] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308705.028031303] [c1_detector]: C1 stall alarm: score=5.683 direction=(0.486, -0.861, -0.150)
+[reaction-6] [INFO] [1798308705.028539166] [reaction]: recover [-0.44 -0.74  0.59] -> [-0.78 -0.09  0.71] (D=0.98 m)
+[collision_memory-5] [INFO] [1798308705.028646086] [collision_memory]: [c2] mark at [-0.47 -1.1   0.51] class=unseen hits=3 lethal=True
+[c1_detector-4] [WARN] [1798308705.533083345] [c1_detector]: C1 stall alarm: score=5.573 direction=(-0.521, 0.811, -0.268)
+[collision_memory-5] [INFO] [1798308705.533660407] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=7 lethal=True
+[reaction-6] [INFO] [1798308705.534058747] [reaction]: recover [-0.34 -0.85  0.6 ] -> [ 0.09 -1.49  0.81] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308706.035166139] [c1_detector]: C1 stall alarm: score=5.865 direction=(0.503, -0.825, -0.257)
+[collision_memory-5] [INFO] [1798308706.035523912] [collision_memory]: [c2] mark at [-0.47 -1.1   0.51] class=unseen hits=4 lethal=True
+[reaction-6] [INFO] [1798308706.035953050] [reaction]: recover [-0.42 -0.74  0.62] -> [-0.77 -0.12  0.82] (D=0.98 m)
+[c1_detector-4] [WARN] [1798308706.538090257] [c1_detector]: C1 stall alarm: score=5.303 direction=(0.497, -0.758, 0.423)
+[collision_memory-5] [INFO] [1798308706.538955225] [collision_memory]: [c2] mark at [ 0.08 -1.09  0.81] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308706.539169171] [reaction]: recover [-0.31 -0.84  0.66] -> [-0.68 -0.25  0.33] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308707.509572625] [c1_detector]: C1 impact alarm: score=6.892 direction=(0.253, -0.403, 0.879)
+[collision_memory-5] [INFO] [1798308707.510106173] [collision_memory]: [c2] mark at [-0.36 -0.61  0.72] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308707.510570475] [reaction]: recover [-0.6  -0.35  0.4 ] -> [-0.65 -0.08 -0.19] (D=0.70 m)
+[c1_detector-4] [WARN] [1798308708.014592552] [c1_detector]: C1 impact alarm: score=65.402 direction=(-0.142, 0.169, -0.975)
+[collision_memory-5] [INFO] [1798308708.014957584] [collision_memory]: [c2] mark at [-0.78 -0.33 -0.13] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308708.015789465] [reaction]: recover [-0.71 -0.15  0.25] -> [-0.46 -0.23  0.87] (D=0.64 m)
+[c1_detector-4] [WARN] [1798308708.518876944] [c1_detector]: C1 stall alarm: score=2.199 direction=(0.949, -0.200, 0.243)
+[reaction-6] [INFO] [1798308708.519431377] [reaction]: recover [-0.72 -0.04  0.43] -> [-1.2   0.13  0.27] (D=0.66 m)
+[collision_memory-5] [INFO] [1798308708.519468221] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=invisible hits=4 lethal=True
+[c1_detector-4] [WARN] [1798308709.021255255] [c1_detector]: C1 stall alarm: score=2.199 direction=(-0.957, 0.264, -0.120)
+[reaction-6] [INFO] [1798308709.021867816] [reaction]: recover [-0.64 -0.05  0.56] -> [ 0.12 -0.22  0.64] (D=0.76 m)
+[collision_memory-5] [INFO] [1798308709.022044617] [collision_memory]: [c2] mark at [-1.02  0.05  0.51] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308709.524525290] [c1_detector]: C1 stall alarm: score=4.483 direction=(0.934, -0.232, -0.271)
+[collision_memory-5] [INFO] [1798308709.524559619] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=5 lethal=True
+[reaction-6] [INFO] [1798308709.525524663] [reaction]: recover [-0.81 -0.01  0.54] -> [-1.12  0.21  0.69] (D=0.58 m)
+[c1_detector-4] [WARN] [1798308710.027626723] [c1_detector]: C1 stall alarm: score=3.056 direction=(0.899, -0.199, 0.391)
+[collision_memory-5] [INFO] [1798308710.028977530] [collision_memory]: [c2] mark at [-0.42  0.12  0.73] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308710.029041554] [reaction]: recover [-0.66 -0.03  0.53] -> [-1.21  0.14  0.25] (D=0.76 m)
+[c1_detector-4] [WARN] [1798308710.923359559] [c1_detector]: C1 impact alarm: score=291.154 direction=(0.803, -0.474, 0.362)
+[reaction-6] [INFO] [1798308710.924117800] [reaction]: recover [-1.02  0.12  0.35] -> [-0.22  0.12  0.35] (D=0.40 m)
+[collision_memory-5] [INFO] [1798308710.924443753] [collision_memory]: [c2] mark at [-0.69 -0.07  0.49] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308711.434587151] [c1_detector]: C1 stall alarm: score=3.221 direction=(0.977, -0.123, -0.175)
+[collision_memory-5] [INFO] [1798308711.434784003] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=6 lethal=True
+[reaction-6] [INFO] [1798308711.435553059] [reaction]: recover [-0.93  0.16  0.31] -> [-0.95  0.21  0.38] (D=0.50 m)
+[c1_detector-4] [WARN] [1798308711.979543115] [c1_detector]: C1 stall alarm: score=1.853 direction=(-0.463, 0.275, 0.843)
+[reaction-6] [INFO] [1798308711.980296035] [reaction]: recover [-0.59  0.18  0.47] -> [-0.19 -0.02 -0.17] (D=0.90 m)
+[collision_memory-5] [INFO] [1798308711.980324322] [collision_memory]: [c2] mark at [-0.77  0.29  0.8 ] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308712.484510844] [c1_detector]: C1 stall alarm: score=1.789 direction=(0.075, -0.696, -0.714)
+[reaction-6] [INFO] [1798308712.485031278] [reaction]: recover [-0.41  0.22  0.57] -> [-0.43  0.76  1.12] (D=1.00 m)
+[collision_memory-5] [INFO] [1798308712.485052324] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=7 lethal=True
+[c1_detector-4] [WARN] [1798308712.992573525] [c1_detector]: C1 stall alarm: score=4.470 direction=(-0.527, 0.849, -0.044)
+[reaction-6] [INFO] [1798308712.993342547] [reaction]: recover [-0.24  0.21  0.58] -> [ 0.19 -0.46  0.61] (D=1.20 m)
+[collision_memory-5] [INFO] [1798308712.995359482] [collision_memory]: [c2] mark at [-0.45  0.55  0.56] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308713.493429872] [c1_detector]: C1 stall alarm: score=4.852 direction=(0.300, -0.910, -0.285)
+[reaction-6] [INFO] [1798308713.494178393] [reaction]: recover [-0.22  0.35  0.69] -> [-0.44  1.07  0.91] (D=1.20 m)
+[collision_memory-5] [INFO] [1798308713.494233552] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=unseen hits=4 lethal=True
+[c1_detector-4] [WARN] [1798308713.997356045] [c1_detector]: C1 stall alarm: score=5.836 direction=(-0.421, 0.874, -0.245)
+[collision_memory-5] [INFO] [1798308713.997698234] [collision_memory]: [c2] mark at [-0.45  0.55  0.56] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308713.997969898] [reaction]: recover [-0.08  0.25  0.72] -> [ 0.26 -0.45  0.91] (D=1.40 m)
+[c1_detector-4] [WARN] [1798308714.502157158] [c1_detector]: C1 stall alarm: score=5.581 direction=(0.349, -0.907, -0.236)
+[collision_memory-5] [INFO] [1798308714.502960580] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=unseen hits=5 lethal=True
+[reaction-6] [INFO] [1798308714.503407118] [reaction]: recover [-0.12  0.35  0.77] -> [-0.38  1.07  0.96] (D=1.30 m)
+[c1_detector-4] [WARN] [1798308715.005892424] [c1_detector]: C1 stall alarm: score=5.694 direction=(0.378, -0.846, 0.376)
+[reaction-6] [INFO] [1798308715.006285513] [reaction]: recover [-0.03  0.24  0.82] -> [-0.32  0.92  0.52] (D=1.40 m)
+[collision_memory-5] [INFO] [1798308715.006780586] [collision_memory]: [c2] mark at [ 0.23 -0.04  1.1 ] class=invisible hits=4 lethal=True
+[c1_detector-4] [WARN] [1798308716.018149621] [c1_detector]: C1 impact alarm: score=5.872 direction=(0.454, -0.467, 0.759)
+[collision_memory-5] [INFO] [1798308716.018869238] [collision_memory]: [c2] mark at [-0.09  0.62  0.88] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308716.019648756] [reaction]: recover [-0.27  0.81  0.58] -> [-0.61  1.17 -0.02] (D=1.20 m)
+[c1_detector-4] [WARN] [1798308716.766705836] [c1_detector]: C1 impact alarm: score=74.174 direction=(0.325, -0.907, 0.266)
+[collision_memory-5] [INFO] [1798308716.767930615] [collision_memory]: [c2] mark at [-0.33  0.77  0.37] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308716.768049188] [reaction]: recover [-0.46  1.13  0.26] -> [-0.68  1.83  0.06] (D=1.00 m)
+[collision_memory-5] [INFO] [1798308717.283662894] [collision_memory]: [c2] mark at [-0.62  1.62  0.11] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308717.283666065] [c1_detector]: C1 stall alarm: score=3.150 direction=(-0.110, 0.925, -0.364)
+[reaction-6] [INFO] [1798308717.284522280] [reaction]: recover [-0.57  1.25  0.25] -> [-0.44  0.56  0.53] (D=0.90 m)
+[c1_detector-4] [WARN] [1798308717.788753329] [c1_detector]: C1 stall alarm: score=3.570 direction=(0.292, -0.946, -0.141)
+[collision_memory-5] [INFO] [1798308717.789420687] [collision_memory]: [c2] mark at [-0.33  0.77  0.37] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308717.789629025] [reaction]: recover [-0.64  1.31  0.33] -> [-0.78  1.99  0.43] (D=0.80 m)
+[c1_detector-4] [WARN] [1798308718.293634894] [c1_detector]: C1 stall alarm: score=5.301 direction=(-0.232, 0.969, -0.087)
+[collision_memory-5] [INFO] [1798308718.293942383] [collision_memory]: [c2] mark at [-0.62  1.62  0.11] class=invisible hits=2 lethal=True
+[reaction-6] [INFO] [1798308718.294166719] [reaction]: recover [-0.62  1.17  0.41] -> [-0.37  0.47  0.47] (D=0.80 m)
+[c1_detector-4] [WARN] [1798308718.796565781] [c1_detector]: C1 stall alarm: score=5.303 direction=(-0.214, 0.910, 0.354)
+[collision_memory-5] [INFO] [1798308718.797549041] [collision_memory]: [c2] mark at [-0.73  1.62  0.57] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308718.797705844] [reaction]: recover [-0.64  1.26  0.43] -> [-0.41  0.59  0.17] (D=0.80 m)
+[c1_detector-4] [WARN] [1798308719.547291473] [c1_detector]: C1 impact alarm: score=45.395 direction=(0.208, -0.205, -0.956)
+[collision_memory-5] [INFO] [1798308719.547477341] [collision_memory]: [c2] mark at [-0.39  0.77 -0.12] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308719.548150532] [reaction]: recover [-0.48  0.85  0.26] -> [-0.6   1.01  1.  ] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308720.067358907] [c1_detector]: C1 stall alarm: score=5.054 direction=(-0.428, 0.901, -0.075)
+[collision_memory-5] [INFO] [1798308720.067806864] [collision_memory]: [c2] mark at [-0.58  0.94  0.38] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308720.067989061] [reaction]: recover [-0.41  0.58  0.41] -> [-0.05 -0.11  0.47] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308720.574625854] [c1_detector]: C1 stall alarm: score=3.946 direction=(0.474, -0.850, -0.229)
+[collision_memory-5] [INFO] [1798308720.574945648] [collision_memory]: [c2] mark at [-0.25  0.22  0.52] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308720.575712031] [reaction]: recover [-0.44  0.57  0.61] -> [-0.77  1.22  0.78] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308721.078272984] [c1_detector]: C1 stall alarm: score=5.479 direction=(-0.475, 0.843, -0.254)
+[collision_memory-5] [INFO] [1798308721.078489902] [collision_memory]: [c2] mark at [-0.45  0.55  0.56] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308721.079415264] [reaction]: recover [-0.31  0.37  0.65] -> [ 0.08 -0.29  0.85] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308721.581160758] [c1_detector]: C1 stall alarm: score=5.175 direction=(0.522, -0.817, -0.245)
+[collision_memory-5] [INFO] [1798308721.581575572] [collision_memory]: [c2] mark at [-0.25  0.22  0.52] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308721.581948204] [reaction]: recover [-0.39  0.41  0.69] -> [-0.78  1.04  0.88] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308722.084203070] [c1_detector]: C1 stall alarm: score=5.755 direction=(-0.517, 0.809, -0.280)
+[reaction-6] [INFO] [1798308722.084670374] [reaction]: recover [-0.29  0.27  0.73] -> [ 0.13 -0.37  0.95] (D=1.20 m)
+[collision_memory-5] [INFO] [1798308722.084843245] [collision_memory]: [c2] mark at [-0.45  0.55  0.56] class=unseen hits=4 lethal=True
+[c1_detector-4] [WARN] [1798308722.588566171] [c1_detector]: C1 stall alarm: score=5.455 direction=(0.501, -0.837, -0.219)
+[collision_memory-5] [INFO] [1798308722.588953286] [collision_memory]: [c2] mark at [-0.25  0.22  0.52] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308722.589346197] [reaction]: recover [-0.37  0.35  0.77] -> [-0.74  1.    0.94] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308723.093154175] [c1_detector]: C1 stall alarm: score=5.534 direction=(-0.516, 0.814, -0.267)
+[collision_memory-5] [INFO] [1798308723.093374797] [collision_memory]: [c2] mark at [-0.45  0.55  0.56] class=unseen hits=5 lethal=True
+[reaction-6] [INFO] [1798308723.094031017] [reaction]: recover [-0.27  0.24  0.8 ] -> [ 0.15 -0.4   1.01] (D=1.20 m)
+[c1_detector-4] [WARN] [1798308723.597841712] [c1_detector]: C1 stall alarm: score=5.640 direction=(-0.537, 0.714, 0.448)
+[collision_memory-5] [INFO] [1798308723.598301617] [collision_memory]: [c2] mark at [-0.57  0.63  1.01] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308723.598393407] [reaction]: recover [-0.35  0.35  0.84] -> [ 0.09 -0.21  0.49] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308724.587940179] [c1_detector]: C1 impact alarm: score=5.979 direction=(-0.181, 0.544, 0.819)
+[reaction-6] [INFO] [1798308724.588175150] [reaction]: recover [ 0.01 -0.12  0.57] -> [ 0.15 -0.56 -0.09] (D=1.50 m)
+[collision_memory-5] [INFO] [1798308724.588205010] [collision_memory]: [c2] mark at [-0.07  0.09  0.89] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308725.261325266] [c1_detector]: C1 impact alarm: score=131.476 direction=(-0.893, 0.429, 0.138)
+[reaction-6] [INFO] [1798308725.261756741] [reaction]: recover [ 0.17 -0.39  0.26] -> [ 0.89 -0.74  0.15] (D=1.60 m)
+[collision_memory-5] [INFO] [1798308725.262096909] [collision_memory]: [c2] mark at [-0.08 -0.12  0.43] class=invisible hits=6 lethal=True
+[c1_detector-4] [WARN] [1798308725.772673242] [c1_detector]: C1 stall alarm: score=3.973 direction=(0.884, -0.196, -0.425)
+[reaction-6] [INFO] [1798308725.773142913] [reaction]: recover [ 0.24 -0.54  0.28] -> [-0.46 -0.39  0.62] (D=1.70 m)
+[collision_memory-5] [INFO] [1798308725.800043349] [collision_memory]: [c2] mark at [ 0.6  -0.62  0.11] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308726.277181939] [c1_detector]: C1 stall alarm: score=3.973 direction=(-0.938, 0.335, -0.093)
+[reaction-6] [INFO] [1798308726.279443549] [reaction]: recover [ 0.37 -0.68  0.36] -> [ 1.12 -0.94  0.44] (D=1.72 m)
+[collision_memory-5] [INFO] [1798308726.298049381] [collision_memory]: [c2] mark at [-0.01 -0.55  0.33] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308726.779093033] [c1_detector]: C1 stall alarm: score=5.459 direction=(0.944, -0.315, -0.100)
+[reaction-6] [INFO] [1798308726.781506679] [reaction]: recover [ 0.22 -0.67  0.41] -> [-0.53 -0.42  0.49] (D=1.70 m)
+[collision_memory-5] [INFO] [1798308726.806452329] [collision_memory]: [c2] mark at [ 0.6  -0.8   0.37] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308727.285711379] [c1_detector]: C1 stall alarm: score=5.632 direction=(0.855, -0.323, 0.407)
+[reaction-6] [INFO] [1798308727.286272625] [reaction]: recover [ 0.34 -0.71  0.4 ] -> [-0.34 -0.45  0.08] (D=1.62 m)
+[collision_memory-5] [INFO] [1798308727.303885248] [collision_memory]: [c2] mark at [ 0.6  -0.8   0.37] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308727.844063570] [c1_detector]: C1 impact alarm: score=43.533 direction=(-0.186, 0.178, -0.966)
+[reaction-6] [INFO] [1798308727.844539908] [reaction]: recover [ 0.07 -0.6   0.25] -> [ 0.22 -0.74  1.02] (D=1.50 m)
+[collision_memory-5] [INFO] [1798308727.844794893] [collision_memory]: [c2] mark at [-0.   -0.53 -0.13] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308728.372754802] [c1_detector]: C1 stall alarm: score=4.883 direction=(0.897, -0.427, -0.118)
+[reaction-6] [INFO] [1798308728.372900193] [reaction]: recover [-0.19 -0.53  0.44] -> [-0.89 -0.2   0.53] (D=1.30 m)
+[collision_memory-5] [INFO] [1798308728.373613542] [collision_memory]: [c2] mark at [-0.01 -0.55  0.33] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308728.875384428] [c1_detector]: C1 stall alarm: score=3.913 direction=(-0.851, 0.427, -0.306)
+[collision_memory-5] [INFO] [1798308728.875549238] [collision_memory]: [c2] mark at [-0.53 -0.5   0.45] class=unseen hits=8 lethal=True
+[reaction-6] [INFO] [1798308728.876428689] [reaction]: recover [-0.16 -0.56  0.64] -> [ 0.52 -0.9   0.89] (D=1.30 m)
+[c1_detector-4] [WARN] [1798308729.379708397] [c1_detector]: C1 stall alarm: score=5.653 direction=(0.866, -0.417, -0.277)
+[collision_memory-5] [INFO] [1798308729.380134195] [collision_memory]: [c2] mark at [-0.01 -0.55  0.33] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308729.380765086] [reaction]: recover [-0.4  -0.47  0.69] -> [-1.03 -0.15  0.91] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308729.883830951] [c1_detector]: C1 stall alarm: score=4.427 direction=(0.818, -0.335, 0.469)
+[reaction-6] [INFO] [1798308729.884493681] [reaction]: recover [-0.35 -0.53  0.73] -> [-0.97 -0.27  0.37] (D=1.10 m)
+[collision_memory-5] [INFO] [1798308729.885041960] [collision_memory]: [c2] mark at [-0.03 -0.66  0.92] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308730.774816228] [c1_detector]: C1 impact alarm: score=6.825 direction=(0.430, -0.169, 0.887)
+[collision_memory-5] [INFO] [1798308730.775283654] [collision_memory]: [c2] mark at [-0.67 -0.38  0.86] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308730.775709704] [reaction]: recover [-0.84 -0.31  0.5 ] -> [-0.88 -0.21 -0.02] (D=0.60 m)
+[c1_detector-4] [WARN] [1798308731.278808268] [c1_detector]: C1 stall alarm: score=1.633 direction=(0.850, -0.364, 0.381)
+[collision_memory-5] [INFO] [1798308731.280027838] [collision_memory]: [c2] mark at [-0.67 -0.38  0.86] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308731.280082939] [reaction]: recover [-1.01 -0.24  0.52] -> [-0.21 -0.24  0.52] (D=0.40 m)
+[c1_detector-4] [WARN] [1798308731.782231712] [c1_detector]: C1 stall alarm: score=2.552 direction=(0.870, -0.026, -0.492)
+[collision_memory-5] [INFO] [1798308731.782552001] [collision_memory]: [c2] mark at [-0.69 -0.07  0.49] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308731.782891571] [reaction]: recover [-0.95 -0.23  0.64] -> [-0.92 -0.22  0.84] (D=0.50 m)
+[c1_detector-4] [WARN] [1798308732.322862668] [c1_detector]: C1 stall alarm: score=1.884 direction=(-0.996, -0.040, 0.084)
+[reaction-6] [INFO] [1798308732.323457202] [reaction]: recover [-0.6  -0.23  0.74] -> [ 0.2  -0.2   0.68] (D=0.90 m)
+[collision_memory-5] [INFO] [1798308732.347353387] [collision_memory]: [c2] mark at [-0.99 -0.25  0.79] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308732.827233907] [c1_detector]: C1 stall alarm: score=1.884 direction=(0.955, 0.015, -0.296)
+[reaction-6] [INFO] [1798308732.827828062] [reaction]: recover [-0.44 -0.23  0.85] -> [-1.14 -0.24  1.08] (D=1.00 m)
+[collision_memory-5] [INFO] [1798308732.862760657] [collision_memory]: [c2] mark at [-0.06 -0.22  0.73] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308733.330739352] [c1_detector]: C1 stall alarm: score=3.237 direction=(-0.947, -0.040, -0.319)
+[reaction-6] [INFO] [1798308733.333296857] [reaction]: recover [-0.12 -0.22  0.88] -> [ 0.63 -0.19  1.13] (D=1.22 m)
+[collision_memory-5] [INFO] [1798308733.364298813] [collision_memory]: [c2] mark at [-0.67 -0.38  0.86] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308733.834378728] [c1_detector]: C1 stall alarm: score=4.570 direction=(-0.895, -0.040, 0.445)
+[reaction-6] [INFO] [1798308733.835266744] [reaction]: recover [-0.12 -0.21  0.94] -> [ 0.59 -0.19  0.59] (D=1.22 m)
+[collision_memory-5] [INFO] [1798308733.867960723] [collision_memory]: [c2] mark at [-0.48 -0.23  1.12] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308734.741840692] [c1_detector]: C1 impact alarm: score=5.193 direction=(-0.460, 0.205, 0.864)
+[reaction-6] [INFO] [1798308734.745106309] [reaction]: recover [ 0.48 -0.19  0.73] -> [ 0.85 -0.35  0.04] (D=1.80 m)
+[collision_memory-5] [INFO] [1798308734.776100741] [collision_memory]: [c2] mark at [ 0.23 -0.04  1.1 ] class=unseen hits=5 lethal=True
+[c1_detector-4] [WARN] [1798308735.490756583] [c1_detector]: C1 impact alarm: score=9.656 direction=(-0.046, 0.089, 0.995)
+[collision_memory-5] [INFO] [1798308735.491075339] [collision_memory]: [c2] mark at [ 0.79 -0.19  0.75] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308735.491919701] [reaction]: recover [ 0.8  -0.22  0.35] -> [ 0.84 -0.29 -0.45] (D=2.18 m)
+[c1_detector-4] [WARN] [1798308735.994316322] [c1_detector]: C1 stall alarm: score=2.727 direction=(0.182, 0.358, 0.916)
+[collision_memory-5] [INFO] [1798308735.994393505] [collision_memory]: [c2] mark at [ 0.79 -0.19  0.75] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308735.995002956] [reaction]: recover [ 0.93 -0.29  0.32] -> [ 0.79 -0.58 -0.42] (D=2.20 m)
+[c1_detector-4] [WARN] [1798308736.498414421] [c1_detector]: C1 stall alarm: score=3.128 direction=(-0.324, -0.282, -0.903)
+[collision_memory-5] [INFO] [1798308736.499039160] [collision_memory]: [c2] mark at [ 0.88 -0.46  0.01] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308736.499151482] [reaction]: recover [ 1.01 -0.35  0.37] -> [ 1.27 -0.12  1.09] (D=2.10 m)
+[c1_detector-4] [WARN] [1798308737.002935795] [c1_detector]: C1 stall alarm: score=4.285 direction=(0.637, 0.752, 0.168)
+[reaction-6] [INFO] [1798308737.003147351] [reaction]: recover [ 0.97 -0.43  0.37] -> [ 0.46 -1.03  0.23] (D=2.00 m)
+[collision_memory-5] [INFO] [1798308737.003715010] [collision_memory]: [c2] mark at [ 1.23 -0.13  0.43] class=invisible hits=1 lethal=False
+[collision_memory-5] [INFO] [1798308737.505814876] [collision_memory]: [c2] mark at [ 0.6  -0.62  0.11] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308737.505841116] [c1_detector]: C1 stall alarm: score=4.670 direction=(-0.454, -0.598, -0.661)
+[reaction-6] [INFO] [1798308737.506134276] [reaction]: recover [ 1.02 -0.42  0.47] -> [1.38 0.06 1.  ] (D=2.00 m)
+[c1_detector-4] [WARN] [1798308738.008999395] [c1_detector]: C1 stall alarm: score=4.982 direction=(0.591, 0.769, -0.245)
+[collision_memory-5] [INFO] [1798308738.009058321] [collision_memory]: [c2] mark at [ 1.23 -0.13  0.43] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308738.009990079] [reaction]: recover [ 0.83 -0.6   0.52] -> [ 0.36 -1.22  0.71] (D=1.78 m)
+[c1_detector-4] [WARN] [1798308738.518203727] [c1_detector]: C1 stall alarm: score=4.441 direction=(-0.669, -0.722, -0.177)
+[collision_memory-5] [INFO] [1798308738.519230413] [collision_memory]: [c2] mark at [ 0.6  -0.8   0.37] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308738.519500578] [reaction]: recover [ 0.89 -0.56  0.62] -> [1.43 0.01 0.76] (D=1.88 m)
+[c1_detector-4] [WARN] [1798308739.020657336] [c1_detector]: C1 stall alarm: score=5.806 direction=(0.583, 0.768, -0.266)
+[collision_memory-5] [INFO] [1798308739.021437065] [collision_memory]: [c2] mark at [ 1.02 -0.4   0.55] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308739.021519663] [reaction]: recover [ 0.78 -0.71  0.65] -> [ 0.32 -1.32  0.87] (D=1.66 m)
+[c1_detector-4] [WARN] [1798308739.523817070] [c1_detector]: C1 stall alarm: score=5.681 direction=(-0.614, -0.741, -0.273)
+[collision_memory-5] [INFO] [1798308739.524204141] [collision_memory]: [c2] mark at [ 0.6  -0.8   0.37] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308739.524512445] [reaction]: recover [ 0.91 -0.62  0.67] -> [ 1.4  -0.03  0.88] (D=1.80 m)
+[c1_detector-4] [WARN] [1798308740.027195132] [c1_detector]: C1 stall alarm: score=5.738 direction=(0.584, 0.774, -0.246)
+[collision_memory-5] [INFO] [1798308740.027549165] [collision_memory]: [c2] mark at [ 1.02 -0.4   0.55] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308740.028324440] [reaction]: recover [ 0.81 -0.73  0.69] -> [ 0.35 -1.35  0.89] (D=1.68 m)
+[c1_detector-4] [WARN] [1798308740.530908079] [c1_detector]: C1 stall alarm: score=5.617 direction=(-0.644, -0.726, -0.240)
+[collision_memory-5] [INFO] [1798308740.531289772] [collision_memory]: [c2] mark at [ 0.6  -0.8   0.37] class=unseen hits=4 lethal=True
+[reaction-6] [INFO] [1798308740.532004492] [reaction]: recover [ 0.92 -0.63  0.72] -> [ 1.43 -0.05  0.91] (D=1.80 m)
+[c1_detector-4] [WARN] [1798308741.034621914] [c1_detector]: C1 stall alarm: score=5.666 direction=(0.589, 0.795, -0.143)
+[collision_memory-5] [INFO] [1798308741.035065279] [collision_memory]: [c2] mark at [ 1.02 -0.4   0.55] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308741.035524360] [reaction]: recover [ 0.82 -0.74  0.74] -> [ 0.35 -1.37  0.86] (D=1.68 m)
+[c1_detector-4] [WARN] [1798308741.539979782] [c1_detector]: C1 stall alarm: score=5.719 direction=(-0.574, -0.805, -0.151)
+[collision_memory-5] [INFO] [1798308741.540327578] [collision_memory]: [c2] mark at [ 0.71 -0.97  0.68] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308741.541122567] [reaction]: recover [ 0.94 -0.65  0.75] -> [ 1.4  -0.    0.87] (D=1.80 m)
+[c1_detector-4] [WARN] [1798308742.046851877] [c1_detector]: C1 stall alarm: score=5.999 direction=(0.575, 0.768, -0.284)
+[collision_memory-5] [INFO] [1798308742.047265113] [collision_memory]: [c2] mark at [ 1.02 -0.4   0.55] class=unseen hits=4 lethal=True
+[reaction-6] [INFO] [1798308742.048034435] [reaction]: recover [ 0.84 -0.76  0.73] -> [ 0.38 -1.37  0.96] (D=1.68 m)
+[c1_detector-4] [WARN] [1798308742.556076178] [c1_detector]: C1 stall alarm: score=5.957 direction=(-0.568, -0.807, -0.161)
+[reaction-6] [INFO] [1798308742.556745960] [reaction]: recover [ 0.94 -0.65  0.73] -> [ 1.39 -0.01  0.86] (D=1.80 m)
+[collision_memory-5] [INFO] [1798308742.557344574] [collision_memory]: [c2] mark at [ 0.71 -0.97  0.68] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308743.058088599] [c1_detector]: C1 stall alarm: score=5.652 direction=(-0.585, -0.666, 0.464)
+[reaction-6] [INFO] [1798308743.058759669] [reaction]: recover [ 0.84 -0.74  0.75] -> [ 1.31 -0.21  0.38] (D=1.68 m)
+[collision_memory-5] [INFO] [1798308743.059393590] [collision_memory]: [c2] mark at [ 0.71 -0.97  0.68] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308743.997403586] [c1_detector]: C1 impact alarm: score=6.403 direction=(-0.172, -0.257, 0.951)
+[collision_memory-5] [INFO] [1798308743.997550751] [collision_memory]: [c2] mark at [ 1.14 -0.39  0.83] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308743.997927991] [reaction]: recover [ 1.21 -0.29  0.45] -> [ 1.34 -0.09 -0.31] (D=2.20 m)
+[c1_detector-4] [WARN] [1798308744.500365838] [c1_detector]: C1 stall alarm: score=2.561 direction=(0.021, -0.373, 0.928)
+[collision_memory-5] [INFO] [1798308744.500433091] [collision_memory]: [c2] mark at [ 1.36 -0.26  0.68] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308744.501139404] [reaction]: recover [ 1.35 -0.11  0.31] -> [ 1.34  0.19 -0.44] (D=2.30 m)
+[c1_detector-4] [WARN] [1798308745.004592844] [c1_detector]: C1 impact alarm: score=247.467 direction=(-0.207, 0.234, -0.950)
+[collision_memory-5] [INFO] [1798308745.004772989] [collision_memory]: [c2] mark at [ 1.35  0.09 -0.13] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308745.004942585] [reaction]: recover [ 1.44 -0.01  0.25] -> [ 1.6  -0.19  1.01] (D=2.40 m)
+[c1_detector-4] [WARN] [1798308745.509162812] [c1_detector]: C1 stall alarm: score=2.047 direction=(0.210, -0.505, 0.837)
+[reaction-6] [INFO] [1798308745.509534803] [reaction]: recover [1.48 0.02 0.41] -> [ 1.31  0.42 -0.26] (D=2.50 m)
+[collision_memory-5] [INFO] [1798308745.509633691] [collision_memory]: [c2] mark at [ 1.36 -0.26  0.68] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308746.013074455] [c1_detector]: C1 stall alarm: score=2.047 direction=(-0.260, 0.432, -0.864)
+[collision_memory-5] [INFO] [1798308746.013486256] [collision_memory]: [c2] mark at [1.43 0.16 0.18] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308746.013970521] [reaction]: recover [ 1.53 -0.02  0.52] -> [ 1.74 -0.36  1.21] (D=2.40 m)
+[c1_detector-4] [WARN] [1798308746.516836130] [c1_detector]: C1 stall alarm: score=4.798 direction=(0.381, -0.831, 0.407)
+[collision_memory-5] [INFO] [1798308746.517117770] [collision_memory]: [c2] mark at [ 1.36 -0.26  0.68] class=invisible hits=3 lethal=True
+[reaction-6] [INFO] [1798308746.517304101] [reaction]: recover [1.48 0.08 0.55] -> [1.18 0.75 0.22] (D=2.50 m)
+[c1_detector-4] [WARN] [1798308747.021283651] [c1_detector]: C1 stall alarm: score=4.680 direction=(-0.117, 0.365, -0.924)
+[collision_memory-5] [INFO] [1798308747.021539734] [collision_memory]: [c2] mark at [1.43 0.16 0.18] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308747.021765201] [reaction]: recover [1.52 0.06 0.61] -> [ 1.62 -0.23  1.35] (D=2.50 m)
+[c1_detector-4] [WARN] [1798308747.524135584] [c1_detector]: C1 stall alarm: score=4.680 direction=(0.292, -0.897, 0.331)
+[collision_memory-5] [INFO] [1798308747.524650897] [collision_memory]: [c2] mark at [ 1.36 -0.26  0.68] class=invisible hits=4 lethal=True
+[reaction-6] [INFO] [1798308747.525163586] [reaction]: recover [1.4  0.27 0.65] -> [1.17 0.99 0.39] (D=2.70 m)
+[c1_detector-4] [WARN] [1798308748.027694728] [c1_detector]: C1 stall alarm: score=4.515 direction=(-0.302, 0.923, -0.239)
+[collision_memory-5] [INFO] [1798308748.027983088] [collision_memory]: [c2] mark at [1.26 0.69 0.64] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308748.028817247] [reaction]: recover [1.38 0.32 0.73] -> [ 1.62 -0.42  0.92] (D=2.78 m)
+[c1_detector-4] [WARN] [1798308748.532360304] [c1_detector]: C1 stall alarm: score=4.515 direction=(0.306, -0.951, -0.046)
+[collision_memory-5] [INFO] [1798308748.532501019] [collision_memory]: [c2] mark at [1.43 0.15 0.68] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308748.532745743] [reaction]: recover [1.31 0.53 0.7 ] -> [1.06 1.29 0.73] (D=2.80 m)
+[c1_detector-4] [WARN] [1798308749.035206392] [c1_detector]: C1 stall alarm: score=5.234 direction=(0.232, -0.884, 0.406)
+[collision_memory-5] [INFO] [1798308749.035668876] [collision_memory]: [c2] mark at [1.43 0.15 0.68] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308749.035826766] [reaction]: recover [1.36 0.52 0.7 ] -> [1.17 1.22 0.37] (D=2.80 m)
+[c1_detector-4] [WARN] [1798308749.965291913] [c1_detector]: C1 impact alarm: score=6.538 direction=(0.243, -0.323, 0.915)
+[reaction-6] [INFO] [1798308749.966100108] [reaction]: recover [1.19 1.11 0.44] -> [ 0.99  1.37 -0.29] (D=2.60 m)
+[collision_memory-5] [INFO] [1798308749.992429812] [collision_memory]: [c2] mark at [1.28 1.   0.8 ] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308750.466469907] [c1_detector]: C1 impact alarm: score=384.478 direction=(-0.195, 0.187, -0.963)
+[reaction-6] [INFO] [1798308750.467659898] [reaction]: recover [1.13 1.35 0.25] -> [1.29 1.2  1.02] (D=2.52 m)
+[collision_memory-5] [INFO] [1798308750.513304054] [collision_memory]: [c2] mark at [ 1.06  1.42 -0.14] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308750.971275461] [c1_detector]: C1 stall alarm: score=2.281 direction=(0.432, -0.826, 0.363)
+[reaction-6] [INFO] [1798308750.972182985] [reaction]: recover [1.14 1.44 0.45] -> [0.79 2.1  0.15] (D=2.42 m)
+[collision_memory-5] [INFO] [1798308751.012578000] [collision_memory]: [c2] mark at [1.28 1.   0.8 ] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308751.477009244] [c1_detector]: C1 stall alarm: score=2.281 direction=(-0.451, 0.729, -0.514)
+[reaction-6] [INFO] [1798308751.477702620] [reaction]: recover [1.17 1.45 0.59] -> [1.53 0.86 1.  ] (D=2.42 m)
+[collision_memory-5] [INFO] [1798308751.521222430] [collision_memory]: [c2] mark at [0.99 1.74 0.39] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308751.980304330] [c1_detector]: C1 stall alarm: score=4.852 direction=(0.454, -0.884, -0.111)
+[reaction-6] [INFO] [1798308751.980775135] [reaction]: recover [1.06 1.64 0.61] -> [0.7  2.35 0.7 ] (D=2.20 m)
+[collision_memory-5] [INFO] [1798308752.022890871] [collision_memory]: [c2] mark at [1.24 1.29 0.56] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308752.484252970] [c1_detector]: C1 stall alarm: score=5.123 direction=(-0.530, 0.800, -0.282)
+[reaction-6] [INFO] [1798308752.484782087] [reaction]: recover [1.15 1.6  0.66] -> [1.57 0.96 0.89] (D=2.22 m)
+[collision_memory-5] [INFO] [1798308752.514313613] [collision_memory]: [c2] mark at [0.99 1.74 0.39] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308752.987505362] [c1_detector]: C1 stall alarm: score=5.704 direction=(0.439, -0.887, -0.142)
+[reaction-6] [INFO] [1798308752.988179352] [reaction]: recover [1.05 1.77 0.69] -> [0.7  2.48 0.8 ] (D=2.10 m)
+[collision_memory-5] [INFO] [1798308753.029640999] [collision_memory]: [c2] mark at [1.24 1.29 0.56] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308753.491935580] [c1_detector]: C1 stall alarm: score=5.382 direction=(-0.469, 0.862, -0.191)
+[reaction-6] [INFO] [1798308753.493091544] [reaction]: recover [1.15 1.72 0.71] -> [1.53 1.03 0.86] (D=2.12 m)
+[collision_memory-5] [INFO] [1798308753.537069782] [collision_memory]: [c2] mark at [0.96 2.07 0.63] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308753.994796962] [c1_detector]: C1 stall alarm: score=5.885 direction=(0.359, -0.927, -0.108)
+[reaction-6] [INFO] [1798308753.995609829] [reaction]: recover [1.07 1.87 0.72] -> [0.78 2.61 0.8 ] (D=2.00 m)
+[collision_memory-5] [INFO] [1798308754.044265548] [collision_memory]: [c2] mark at [1.24 1.29 0.56] class=invisible hits=3 lethal=True
+[c1_detector-4] [WARN] [1798308754.499635583] [c1_detector]: C1 stall alarm: score=5.663 direction=(-0.411, 0.884, -0.223)
+[reaction-6] [INFO] [1798308754.500401641] [reaction]: recover [1.16 1.8  0.72] -> [1.48 1.1  0.89] (D=2.02 m)
+[collision_memory-5] [INFO] [1798308754.551108843] [collision_memory]: [c2] mark at [0.96 2.07 0.63] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308755.002420924] [c1_detector]: C1 stall alarm: score=5.881 direction=(0.320, -0.943, -0.093)
+[reaction-6] [INFO] [1798308755.003195796] [reaction]: recover [1.1  1.95 0.72] -> [0.84 2.7  0.8 ] (D=1.90 m)
+[collision_memory-5] [INFO] [1798308755.051923411] [collision_memory]: [c2] mark at [1.22 1.57 0.69] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308755.506446283] [c1_detector]: C1 stall alarm: score=5.651 direction=(0.387, -0.835, 0.391)
+[reaction-6] [INFO] [1798308755.507449947] [reaction]: recover [1.17 1.88 0.73] -> [0.86 2.55 0.42] (D=2.02 m)
+[collision_memory-5] [INFO] [1798308755.547204072] [collision_memory]: [c2] mark at [1.22 1.57 0.69] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308756.473337692] [c1_detector]: C1 impact alarm: score=6.272 direction=(0.397, -0.276, 0.875)
+[collision_memory-5] [INFO] [1798308756.474135412] [collision_memory]: [c2] mark at [1.09 2.33 0.82] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308756.474660578] [reaction]: recover [0.93 2.44 0.47] -> [ 0.62  2.66 -0.22] (D=1.40 m)
+[c1_detector-4] [WARN] [1798308756.978052324] [c1_detector]: C1 impact alarm: score=88.610 direction=(-0.131, -0.963, 0.236)
+[collision_memory-5] [INFO] [1798308756.978383044] [collision_memory]: [c2] mark at [0.76 2.28 0.36] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308756.979328664] [reaction]: recover [0.81 2.67 0.26] -> [0.91 3.41 0.08] (D=1.20 m)
+[c1_detector-4] [WARN] [1798308757.505633862] [c1_detector]: C1 stall alarm: score=4.022 direction=(0.297, 0.888, -0.352)
+[collision_memory-5] [INFO] [1798308757.506061076] [collision_memory]: [c2] mark at [0.86 3.14 0.12] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308757.506489107] [reaction]: recover [0.74 2.79 0.26] -> [0.51 2.07 0.53] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308758.009814728] [c1_detector]: C1 stall alarm: score=4.176 direction=(-0.207, -0.964, -0.167)
+[collision_memory-5] [INFO] [1798308758.009956617] [collision_memory]: [c2] mark at [0.76 2.28 0.36] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308758.010101626] [reaction]: recover [0.7  2.86 0.33] -> [0.85 3.57 0.46] (D=1.00 m)
+[c1_detector-4] [WARN] [1798308758.511557257] [c1_detector]: C1 stall alarm: score=5.405 direction=(0.237, 0.960, -0.150)
+[collision_memory-5] [INFO] [1798308758.512015866] [collision_memory]: [c2] mark at [0.86 3.14 0.12] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308758.512785702] [reaction]: recover [0.62 2.72 0.41] -> [0.44 1.95 0.53] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308759.016010513] [c1_detector]: C1 stall alarm: score=5.613 direction=(0.163, 0.919, 0.359)
+[collision_memory-5] [INFO] [1798308759.016156461] [collision_memory]: [c2] mark at [0.73 3.16 0.59] class=invisible hits=1 lethal=False
+[reaction-6] [INFO] [1798308759.016751619] [reaction]: recover [0.67 2.8  0.44] -> [0.54 2.06 0.17] (D=1.10 m)
+[c1_detector-4] [WARN] [1798308759.832877202] [c1_detector]: C1 impact alarm: score=40.163 direction=(-0.225, -0.191, -0.955)
+[collision_memory-5] [INFO] [1798308759.833674976] [collision_memory]: [c2] mark at [ 0.47  2.24 -0.12] class=unseen hits=1 lethal=False
+[reaction-6] [INFO] [1798308759.834740911] [reaction]: recover [0.56 2.32 0.27] -> [0.74 2.46 1.03] (D=1.52 m)
+[c1_detector-4] [WARN] [1798308760.352779761] [c1_detector]: C1 stall alarm: score=5.396 direction=(0.313, 0.865, 0.391)
+[reaction-6] [INFO] [1798308760.355853039] [reaction]: recover [0.55 2.02 0.41] -> [0.3  1.33 0.1 ] (D=1.82 m)
+[collision_memory-5] [INFO] [1798308760.402794177] [collision_memory]: [c2] mark at [0.76 2.28 0.36] class=invisible hits=3 lethal=True
+[c1_detector-4] [WARN] [1798308760.855491804] [c1_detector]: C1 stall alarm: score=4.776 direction=(-0.489, -0.839, -0.239)
+[reaction-6] [INFO] [1798308760.856799194] [reaction]: recover [0.6  1.97 0.53] -> [0.99 2.64 0.72] (D=1.90 m)
+[collision_memory-5] [INFO] [1798308760.912217539] [collision_memory]: [c2] mark at [0.41 1.63 0.43] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308761.358596235] [c1_detector]: C1 stall alarm: score=4.776 direction=(0.408, 0.897, -0.168)
+[reaction-6] [INFO] [1798308761.359713813] [reaction]: recover [0.53 1.78 0.49] -> [0.21 1.06 0.63] (D=2.00 m)
+[collision_memory-5] [INFO] [1798308761.419158218] [collision_memory]: [c2] mark at [0.76 2.28 0.36] class=unseen hits=4 lethal=True
+[c1_detector-4] [WARN] [1798308761.861021997] [c1_detector]: C1 stall alarm: score=5.665 direction=(-0.498, -0.828, -0.258)
+[reaction-6] [INFO] [1798308761.861730385] [reaction]: recover [0.64 1.82 0.5 ] -> [1.04 2.48 0.71] (D=2.00 m)
+[collision_memory-5] [INFO] [1798308761.906665407] [collision_memory]: [c2] mark at [0.41 1.63 0.43] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308762.364025619] [c1_detector]: C1 stall alarm: score=5.767 direction=(0.505, 0.860, -0.070)
+[reaction-6] [INFO] [1798308762.365036267] [reaction]: recover [0.56 1.66 0.53] -> [0.16 0.97 0.58] (D=2.00 m)
+[collision_memory-5] [INFO] [1798308762.419667813] [collision_memory]: [c2] mark at [0.96 2.07 0.63] class=invisible hits=3 lethal=True
+[c1_detector-4] [WARN] [1798308762.867135296] [c1_detector]: C1 stall alarm: score=5.493 direction=(0.426, 0.788, 0.445)
+[reaction-6] [INFO] [1798308762.869439915] [reaction]: recover [0.65 1.72 0.54] -> [0.31 1.09 0.18] (D=2.10 m)
+[collision_memory-5] [INFO] [1798308762.918274688] [collision_memory]: [c2] mark at [0.96 2.07 0.63] class=invisible hits=3 lethal=True
+[collision_memory-5] [INFO] [1798308763.722522689] [collision_memory]: [c2] mark at [ 0.29  1.17 -0.11] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308763.722567582] [c1_detector]: C1 impact alarm: score=49.231 direction=(-0.215, -0.208, -0.954)
+[reaction-6] [INFO] [1798308763.722721539] [reaction]: recover [0.38 1.25 0.27] -> [0.55 1.42 1.03] (D=1.80 m)
+[c1_detector-4] [WARN] [1798308764.237424794] [c1_detector]: C1 stall alarm: score=5.449 direction=(0.543, 0.739, 0.398)
+[reaction-6] [INFO] [1798308764.237924332] [reaction]: recover [0.28 1.01 0.39] -> [-0.15  0.42  0.07] (D=1.70 m)
+[collision_memory-5] [INFO] [1798308764.238654752] [collision_memory]: [c2] mark at [0.5  1.31 0.55] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308764.741985739] [c1_detector]: C1 stall alarm: score=4.755 direction=(-0.620, -0.717, -0.318)
+[reaction-6] [INFO] [1798308764.743252307] [reaction]: recover [0.3  0.97 0.5 ] -> [0.8  1.54 0.75] (D=1.80 m)
+[collision_memory-5] [INFO] [1798308764.749785557] [collision_memory]: [c2] mark at [0.06 0.7  0.38] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308765.245217780] [c1_detector]: C1 stall alarm: score=4.755 direction=(0.604, 0.748, -0.277)
+[collision_memory-5] [INFO] [1798308765.245343979] [collision_memory]: [c2] mark at [0.5  1.31 0.55] class=unseen hits=2 lethal=True
+[reaction-6] [INFO] [1798308765.246119114] [reaction]: recover [0.16 0.81 0.47] -> [-0.31  0.21  0.69] (D=1.60 m)
+[c1_detector-4] [WARN] [1798308765.747663429] [c1_detector]: C1 stall alarm: score=5.731 direction=(0.527, 0.690, 0.496)
+[reaction-6] [INFO] [1798308765.748226684] [reaction]: recover [0.29 0.88 0.49] -> [-0.13  0.33  0.09] (D=1.70 m)
+[collision_memory-5] [INFO] [1798308765.748892164] [collision_memory]: [c2] mark at [0.5  1.31 0.55] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308766.514875995] [c1_detector]: C1 impact alarm: score=69.389 direction=(-0.217, -0.217, -0.952)
+[reaction-6] [INFO] [1798308766.515300667] [reaction]: recover [0.02 0.53 0.27] -> [0.19 0.7  1.02] (D=1.50 m)
+[collision_memory-5] [INFO] [1798308766.547445411] [collision_memory]: [c2] mark at [-0.06  0.46 -0.11] class=unseen hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308767.035519981] [c1_detector]: C1 stall alarm: score=5.055 direction=(0.682, 0.727, 0.084)
+[reaction-6] [INFO] [1798308767.036900137] [reaction]: recover [-0.1   0.33  0.42] -> [-0.63 -0.24  0.35] (D=1.30 m)
+[collision_memory-5] [INFO] [1798308767.072696826] [collision_memory]: [c2] mark at [0.06 0.7  0.38] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308767.538045122] [c1_detector]: C1 stall alarm: score=4.695 direction=(-0.672, -0.657, -0.340)
+[reaction-6] [INFO] [1798308767.539571909] [reaction]: recover [-0.07  0.33  0.59] -> [0.47 0.85 0.86] (D=1.40 m)
+[collision_memory-5] [INFO] [1798308767.553378474] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=8 lethal=True
+[c1_detector-4] [WARN] [1798308768.043316260] [c1_detector]: C1 stall alarm: score=5.410 direction=(0.690, 0.723, -0.016)
+[reaction-6] [INFO] [1798308768.044035677] [reaction]: recover [-0.25  0.17  0.61] -> [-0.77 -0.4   0.62] (D=1.20 m)
+[collision_memory-5] [INFO] [1798308768.063632727] [collision_memory]: [c2] mark at [0.03 0.46 0.6 ] class=invisible hits=1 lethal=False
+[c1_detector-4] [WARN] [1798308768.546647775] [c1_detector]: C1 stall alarm: score=5.143 direction=(-0.665, -0.684, -0.300)
+[reaction-6] [INFO] [1798308768.547625260] [reaction]: recover [-0.15  0.23  0.6 ] -> [0.38 0.77 0.83] (D=1.30 m)
+[collision_memory-5] [INFO] [1798308768.557112256] [collision_memory]: [c2] mark at [-0.4  -0.06  0.38] class=unseen hits=8 lethal=True
+[c1_detector-4] [WARN] [1798308769.054676017] [c1_detector]: C1 stall alarm: score=5.776 direction=(0.665, 0.698, -0.267)
+[reaction-6] [INFO] [1798308769.055660924] [reaction]: recover [-0.29  0.1   0.57] -> [-0.8  -0.45  0.78] (D=1.20 m)
+[collision_memory-5] [INFO] [1798308769.084971856] [collision_memory]: [c2] mark at [0.03 0.46 0.6 ] class=unseen hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308769.557601361] [c1_detector]: C1 stall alarm: score=5.429 direction=(0.657, 0.561, 0.504)
+[reaction-6] [INFO] [1798308769.558656712] [reaction]: recover [-0.2   0.19  0.59] -> [-0.7  -0.26  0.19] (D=1.30 m)
+[collision_memory-5] [INFO] [1798308769.571923708] [collision_memory]: [c2] mark at [0.03 0.46 0.6 ] class=invisible hits=2 lethal=True
+[c1_detector-4] [WARN] [1798308770.506185868] [c1_detector]: C1 impact alarm: score=7.805 direction=(0.311, 0.231, 0.922)
+[collision_memory-5] [INFO] [1798308770.507125686] [collision_memory]: [c2] mark at [-0.42  0.12  0.73] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308770.507126739] [reaction]: recover [-0.59 -0.2   0.29] -> [-0.78 -0.37 -0.4 ] (D=0.90 m)
+[c1_detector-4] [WARN] [1798308771.010840548] [c1_detector]: C1 stall alarm: score=2.656 direction=(0.074, 0.007, 0.997)
+[collision_memory-5] [INFO] [1798308771.011467124] [collision_memory]: [c2] mark at [-0.67 -0.38  0.86] class=unseen hits=3 lethal=True
+[reaction-6] [INFO] [1798308771.011878733] [reaction]: recover [-0.74 -0.32  0.29] -> [-0.66 -0.33 -0.39] (D=0.70 m)
+[scenario-9] [INFO] [1798308771.677090476] [scenario]: RESULT {"scenario": "S1-03", "label": "C2 (ours): forgets", "memory": "c2", "goal_reached": false, "time_to_goal": null, "collisions": 150, "hit_times": [-0.9, 7.7, 8.2, 8.7, 9.2, 10.1, 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5, 18.4, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.5, 25.0, 25.5, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.9, 30.4, 30.9, 31.4, 31.9, 32.4, 32.9, 33.4, 33.9, 34.9, 35.7, 36.2, 36.7, 37.2, 37.7, 38.4, 38.9, 39.4, 39.9, 40.4, 40.9, 41.4, 41.9, 42.4, 43.4, 44.1, 44.6, 45.1, 45.6, 46.1, 46.7, 47.2, 47.7, 48.2, 48.7, 49.6, 50.1, 50.6, 51.1, 51.6, 52.1, 52.6, 53.5, 54.2, 54.7, 55.2, 55.7, 56.2, 56.7, 57.2, 57.7, 58.2, 58.7, 59.2, 59.7, 60.2, 60.7, 61.3, 61.8, 62.7, 63.2, 63.7, 64.2, 64.7, 65.2, 65.7, 66.2, 66.7, 67.2, 67.7, 68.6, 69.1, 69.6, 70.1, 70.6, 71.1, 71.6, 72.1, 72.6, 73.1, 73.6, 74.1, 75.1, 75.6, 76.1, 76.6, 77.1, 77.6, 78.4, 78.9, 79.4, 79.9, 80.4, 80.9, 81.4, 82.3, 82.8, 83.3, 83.8, 84.3, 85.0, 85.5, 86.0, 86.5, 87.0, 87.5, 88.0, 89.0, 89.5], "door_opened_at": null, "blocked_time": 19.0, "blocked_events": 4, "false_blocked_time": 19.0, "phantom_m3s": 180.071, "phantom_weighted_m3s": 144.039, "legs": 0, "repeats": 133, "wall_hits": 0, "crashed": false, "classes": ["invisible", "invisible", "unseen", "unseen", "unseen", "unseen", "unseen", "invisible", "unseen", "unseen", "unseen", "unseen", "invisible", "unseen", "invisible", "unseen", "unseen", "unseen", "invisible", "unseen", "invisible", "invisible", "unseen", "invisible", "unseen", "invisible", "unseen", "unseen", "unseen", "unseen", "unseen", "invisible", "unseen", "invisible", "unseen", "invisible", "unseen", "unseen", "unseen", "unseen", "invisible", "unseen", "invisible", "unseen", "unseen", "unseen", "invisible", "invisible", "unseen", "unseen", "invisible", "invisible", "invisible", "unseen", "unseen", "unseen", "invisible", "unseen", "unseen", "unseen", "invisible", "invisible", "unseen", "invisible"], "seed": 1, "rtf": 0.99, "max_tilt_deg": 18.1, "episode_time": 90.1}
+[INFO] [scenario-9]: process has finished cleanly [pid 16594]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [c1_detector-4]: sending signal 'SIGINT' to process[c1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[parameter_bridge-3] [INFO] [1798308771.859857401] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 16580]
+[data_logger-10] [data_logger] Saved telemetry.npz (22946 IMU samples) to ~/Desktop/Fall_26_27/Robotics/Term_projcet/03_code/results/v2_nav/S1-03_c1_c2_tau240_s1
+[INFO] [sim_control-8]: process has finished cleanly [pid 16592]
+[INFO] [c1_detector-4]: process has finished cleanly [pid 16584]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 16586]
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 16590]
+[INFO] [reaction-6]: process has finished cleanly [pid 16588]
+[INFO] [data_logger-10]: process has finished cleanly [pid 16596]
+[INFO] [gz-1]: process has finished cleanly [pid 16112]

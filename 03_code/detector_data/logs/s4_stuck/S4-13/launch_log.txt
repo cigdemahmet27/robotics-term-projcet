@@ -1,0 +1,57 @@
+[INFO] [launch]: All log files can be found below ~/Desktop/ROS2_Ubuntu/log/ros/2026-12-26-22-06-56-119669-host-86382
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [86442]
+[INFO] [python-2]: process started with pid [86444]
+[INFO] [python-2]: process has finished cleanly [pid 86444]
+[INFO] [parameter_bridge-3]: process started with pid [86948]
+[INFO] [b1_detector-4]: process started with pid [86950]
+[INFO] [collision_memory-5]: process started with pid [86952]
+[INFO] [reaction-6]: process started with pid [86954]
+[INFO] [voxel_planner-7]: process started with pid [86956]
+[INFO] [sim_control-8]: process started with pid [86958]
+[INFO] [scenario-9]: process started with pid [86960]
+[INFO] [data_logger-10]: process started with pid [86962]
+[b1_detector-4] [INFO] [1798312019.119176930] [b1_detector]: B1 started: threshold=100000.000 m/s^2, window=10 samples, lockout=0.500 s
+[parameter_bridge-3] [INFO] [1798312019.962094492] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.963023284] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.969050822] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.972510099] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar/points (gz.msgs.PointCloudPacked) -> /lidar/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.973495171] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/overview (gz.msgs.Image) -> /overview (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.974672936] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/demo/model/x3/link/base_link/sensor/contact/contact (gz.msgs.Contacts) -> /contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.977159179] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /x3/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.977988067] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/door_cmd (std_msgs/msg/Float64) -> /door_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312019.978653938] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/mover_cmd (std_msgs/msg/Float64) -> /mover_cmd (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1798312020.002912709] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[scenario-9] [INFO] [1798312058.369231288] [scenario]: RESULT {"scenario": "S4-13", "label": "Air Bumper: permanent memory", "memory": "permanent", "goal_reached": false, "time_to_goal": null, "collisions": 0, "hit_times": [], "door_opened_at": null, "blocked_time": 0.0, "blocked_events": 0, "false_blocked_time": 0.0, "phantom_m3s": 0.0, "phantom_weighted_m3s": 0.0, "legs": 0, "repeats": 0, "wall_hits": 0, "crashed": false, "classes": [], "seed": 1, "rtf": 0.99, "max_tilt_deg": 10.0, "episode_time": 35.0, "approach_speed": 1.0, "approach_angle_deg": 30.0}
+[INFO] [scenario-9]: process has finished cleanly [pid 86960]
+[INFO] [data_logger-10]: sending signal 'SIGINT' to process[data_logger-10]
+[INFO] [sim_control-8]: sending signal 'SIGINT' to process[sim_control-8]
+[INFO] [voxel_planner-7]: sending signal 'SIGINT' to process[voxel_planner-7]
+[INFO] [reaction-6]: sending signal 'SIGINT' to process[reaction-6]
+[INFO] [collision_memory-5]: sending signal 'SIGINT' to process[collision_memory-5]
+[INFO] [b1_detector-4]: sending signal 'SIGINT' to process[b1_detector-4]
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[parameter_bridge-3] [INFO] [1798312058.523358938] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[b1_detector-4] Traceback (most recent call last):
+[b1_detector-4]   File "/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/collision_detection/lib/collision_detection/b1_detector", line 33, in <module>
+[b1_detector-4]     sys.exit(load_entry_point('collision-detection', 'console_scripts', 'b1_detector')())
+[b1_detector-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[b1_detector-4]   File "/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/build/collision_detection/collision_detection/b1_detector.py", line 216, in main
+[b1_detector-4]     rclpy.shutdown()
+[b1_detector-4]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[b1_detector-4]     _shutdown(context=context)
+[b1_detector-4]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[b1_detector-4]     context.shutdown()
+[b1_detector-4]   File "~/Desktop/ROS2_Ubuntu/.pixi/envs/default/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[b1_detector-4]     self.__context.shutdown()
+[b1_detector-4] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ~/conda-bld/bld/rattler-build_ros2-rcl_1791433044/work/ros2-rcl/src/work/src/rcl/init.c:333
+[data_logger-10] [data_logger] Saved telemetry.npz (9567 IMU samples) to /tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/results/s4_stuck/S4-13_b1_permanent_s1
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 86948]
+[INFO] [gz-1]: process has finished cleanly [pid 86442]
+[ERROR] [b1_detector-4]: process has died [pid 86950, exit code 1, cmd '/tmp/claude-1000/s/012185311689/scratchpad/fix2/03_code/ros2_ws/install/collision_detection/lib/collision_detection/b1_detector --ros-args --params-file /tmp/launch_params_70u6sr2b'].
+[INFO] [sim_control-8]: process has finished cleanly [pid 86958]
+[INFO] [collision_memory-5]: process has finished cleanly [pid 86952]
+[INFO] [voxel_planner-7]: process has finished cleanly [pid 86956]
+[INFO] [reaction-6]: process has finished cleanly [pid 86954]
+[INFO] [data_logger-10]: process has finished cleanly [pid 86962]
