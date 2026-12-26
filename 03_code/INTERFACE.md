@@ -90,8 +90,8 @@ Verified by Egemen via `./ros.sh python3 verify_sim.py` (26.12.2026, Docker ROS 
 - [x] Pre-data simulator checks (proposal §5):
   - Check 1 (glass invisible to `gpu_lidar`): **PASS** — 0 hits inside the glass pane across 167 scans
   - Check 2 (caged drone survives impact): **PASS** — 249 non-ground contacts, max tilt `11.3° < 60°`
-- [ ] One collision-free sample log (`S3-00`, `telemetry.npz` / bag)
-- [ ] One collision sample log (`S4-14`, `telemetry.npz` / bag)
+- [x] One collision-free sample log (`detector_data/s3_cal/`: 8 calibration flights, 24 min total)
+- [x] One collision sample log (`detector_data/s4_cal/`: 30 calibration glass approaches across all 5 speeds × 3 angles)
 
 Useful commands:
 

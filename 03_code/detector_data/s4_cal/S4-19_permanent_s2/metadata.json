@@ -1,0 +1,20 @@
+{
+  "scenario": "S4-19",
+  "detector": "oracle",
+  "memory": "permanent",
+  "seed": 2,
+  "v_max": 1.0,
+  "imu_noise_scale": 1.0,
+  "wind": null,
+  "approach": {
+    "speed": 0.2,
+    "angle_deg": 30.0
+  },
+  "samples": {
+    "imu": 3764,
+    "odom": 753,
+    "cmd_vel": 741,
+    "contacts": 71,
+    "collision_events": 1
+  }
+}

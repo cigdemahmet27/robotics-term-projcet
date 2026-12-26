@@ -1,0 +1,20 @@
+{
+  "scenario": "S4-23",
+  "detector": "oracle",
+  "memory": "permanent",
+  "seed": 1,
+  "v_max": 1.0,
+  "imu_noise_scale": 1.0,
+  "wind": null,
+  "approach": {
+    "speed": 0.3,
+    "angle_deg": 45.0
+  },
+  "samples": {
+    "imu": 3003,
+    "odom": 600,
+    "cmd_vel": 600,
+    "contacts": 68,
+    "collision_events": 1
+  }
+}
