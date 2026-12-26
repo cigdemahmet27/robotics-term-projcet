@@ -62,6 +62,12 @@ C1 publishes:
 - `/project/c1/direction` (`geometry_msgs/msg/Vector3Stamped`)
 - `/project/c1/score` (`std_msgs/msg/Float32`)
 - `/project/c1/channel` (`std_msgs/msg/String`)
+
+C1 runtime parameters include `response_gain`, `velocity_deficit_scale`,
+`tracking_growth_scale`, `impact_threshold`, `stall_threshold`, and
+`lockout_seconds`. The default thresholds are runtime parameters rather than
+hidden constants, so the values fitted by `calibrate.py` can be passed to a
+flight with `--ros-args -p impact_threshold:=... -p stall_threshold:=...`.
 - `/collision_event` (`geometry_msgs/msg/Vector3Stamped`)
 
 The `/collision_event` direction is transformed from the IMU body frame into

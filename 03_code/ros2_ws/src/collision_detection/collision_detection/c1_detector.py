@@ -67,9 +67,9 @@ class C1Detector:
         impact_residual_scale: float = 8.0,
         jerk_scale: float = 80.0,
         angular_rate_scale: float = 4.0,
-        velocity_deficit_scale: float = 0.5,
+        velocity_deficit_scale: float = 0.2,
         tracking_growth_scale: float = 0.5,
-        alarm_threshold: float = 1.0,
+        alarm_threshold: float = 1.5,
         impact_threshold: Optional[float] = None,
         stall_threshold: Optional[float] = None,
         lockout_seconds: float = 0.5,
@@ -164,10 +164,13 @@ class C1Detector:
                 direction = tuple(
                     float(value) / command_norm for value in commanded_velocity
                 )
-                velocity_deficit = max(
-                    0.0,
-                    _dot(commanded_velocity, direction)
-                    - _dot(measured_velocity, direction),
+                velocity_deficit = min(
+                    command_norm,
+                    max(
+                        0.0,
+                        _dot(commanded_velocity, direction)
+                        - _dot(measured_velocity, direction),
+                    ),
                 )
 
         tracking_error = (
@@ -282,7 +285,11 @@ class C1DetectorNode(Node):
         self.declare_parameter("output_frame", "map")
         self.declare_parameter("gravity", 9.80665)
         self.declare_parameter("response_gain", 2.0)
-        self.declare_parameter("alarm_threshold", 1.0)
+        self.declare_parameter("velocity_deficit_scale", 0.2)
+        self.declare_parameter("tracking_growth_scale", 0.5)
+        self.declare_parameter("alarm_threshold", 1.5)
+        self.declare_parameter("impact_threshold", 1.5)
+        self.declare_parameter("stall_threshold", 1.5)
         self.declare_parameter("lockout_seconds", 0.5)
 
         detector = C1Detector(
@@ -290,7 +297,15 @@ class C1DetectorNode(Node):
                 gain=float(self.get_parameter("response_gain").value)
             ),
             gravity=float(self.get_parameter("gravity").value),
+            velocity_deficit_scale=float(
+                self.get_parameter("velocity_deficit_scale").value
+            ),
+            tracking_growth_scale=float(
+                self.get_parameter("tracking_growth_scale").value
+            ),
             alarm_threshold=float(self.get_parameter("alarm_threshold").value),
+            impact_threshold=float(self.get_parameter("impact_threshold").value),
+            stall_threshold=float(self.get_parameter("stall_threshold").value),
             lockout_seconds=float(self.get_parameter("lockout_seconds").value),
         )
         self.detector = detector
