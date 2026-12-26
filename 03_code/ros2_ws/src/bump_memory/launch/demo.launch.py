@@ -18,8 +18,8 @@ from bump_memory.worlds import start_pose, world
 ARGS = dict(detector="oracle", memory="c2", scenario="door", tau_invisible="600.0",
             v_safe="0.3", v_max="1.0", duration="120.0", out="", label="", gui="false",
             rviz="false", record="true", seed="0", patrol="false", log_data="false",
-            imu_noise_scale="-1.0", b1_threshold="20.0", response_gain="2.0",
-            impact_threshold="1.5", stall_threshold="1.5",
+            imu_noise_scale="-1.0", b1_threshold="20.0", response_gain="0.0",
+            impact_threshold="15.0", stall_threshold="0.6",
             velocity_deficit_scale="0.2", tracking_growth_scale="0.5")
 
 WINDOWS = os.name == "nt"

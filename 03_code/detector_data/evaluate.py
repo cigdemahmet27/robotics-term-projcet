@@ -164,12 +164,20 @@ def main():
                 float(np.mean(metrics.pop("latencies"))) if metrics["latencies"] else None
             )
     output["E2"] = e2
-    eligible_speeds = []
+    speed_groups = {}
     for group in e2.values():
         c1_metrics = group["detectors"].get("C1", {})
-        if c1_metrics.get("events") and c1_metrics.get("TPR", 0.0) >= 0.95:
-            eligible_speeds.append(float(group["speed"]))
+        speed = float(group["speed"])
+        speed_groups.setdefault(speed, []).append(
+            c1_metrics.get("TPR") if c1_metrics.get("events") else None
+        )
+    eligible_speeds = [
+        speed
+        for speed, tprs in speed_groups.items()
+        if len(tprs) == 3 and all(tpr is not None and tpr >= 0.95 for tpr in tprs)
+    ]
     output["v_safe"] = min(eligible_speeds) if eligible_speeds else None
+    output["v_safe_rule"] = "lowest speed with TPR >= 0.95 at every tested angle"
 
     e3 = {}
     for detector in ("B1", "C1"):

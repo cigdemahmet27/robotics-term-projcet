@@ -56,15 +56,16 @@ class C1Detector:
         response_model: Optional[ResponseModel] = None,
         gravity: float = 9.80665,
         impact_window_seconds: float = 0.1,
-        stall_window_seconds: float = 0.5,
+        stall_window_seconds: float = 1.5,
+        min_command_speed: float = 0.05,
         impact_residual_scale: float = 8.0,
         jerk_scale: float = 80.0,
         angular_rate_scale: float = 4.0,
-        velocity_deficit_scale: float = 0.2,
-        tracking_growth_scale: float = 0.5,
+        velocity_deficit_scale: float = 0.2,  # unused since the stall rule is a ratio
+        tracking_growth_scale: float = 0.5,  # unused, kept for the launch arguments
         alarm_threshold: float = 1.5,
-        impact_threshold: Optional[float] = None,
-        stall_threshold: Optional[float] = None,
+        impact_threshold: Optional[float] = 15.0,
+        stall_threshold: Optional[float] = 0.6,
         lockout_seconds: float = 0.5,
     ) -> None:
         scales = (
@@ -86,10 +87,11 @@ class C1Detector:
         ):
             raise ValueError("invalid alarm threshold or lockout")
 
-        self.response_model = response_model or ResponseModel()
+        self.response_model = response_model or ResponseModel(gain=0.0)
         self.gravity = gravity
         self.impact_window_seconds = impact_window_seconds
         self.stall_window_seconds = stall_window_seconds
+        self.min_command_speed = min_command_speed
         self.impact_residual_scale = impact_residual_scale
         self.jerk_scale = jerk_scale
         self.angular_rate_scale = angular_rate_scale
@@ -107,8 +109,9 @@ class C1Detector:
         self._impact_history: Deque[Tuple[float, float, Vector]] = deque()
         self._stall_history: Deque[Tuple[float, float, Vector]] = deque()
         self._previous_residual: Optional[Vector] = None
+        self._start_time: Optional[float] = None
+        self._stall_start: Optional[float] = None
         self._previous_timestamp: Optional[float] = None
-        self._previous_tracking_error: Optional[float] = None
         self._last_alarm_time: Optional[float] = None
         self.last_impact_score = 0.0
         self.last_stall_score = 0.0
@@ -140,6 +143,8 @@ class C1Detector:
                 (residual[i] - self._previous_residual[i] for i in range(3))
             ) / dt
 
+        if self._start_time is None:
+            self._start_time = self._stall_start = timestamp
         angular_rate = _norm(angular_velocity)
         impact_score = max(
             _norm(residual) / self.impact_residual_scale,
@@ -149,54 +154,30 @@ class C1Detector:
         self._impact_history.append((timestamp, impact_score, residual))
         self._trim(self._impact_history, timestamp, self.impact_window_seconds)
 
-        velocity_deficit = 0.0
+        # Stall: share of the commanded horizontal speed that is missing
+        stall_score, command_direction = 0.0, None
         if commanded_velocity is not None and measured_velocity is not None:
-            command_norm = _norm(commanded_velocity)
-            if command_norm > 0.0:
-                direction = tuple(
-                    float(value) / command_norm for value in commanded_velocity
-                )
-                velocity_deficit = min(
-                    command_norm,
-                    max(
-                        0.0,
-                        _dot(commanded_velocity, direction)
-                        - _dot(measured_velocity, direction),
-                    ),
-                )
-
-        tracking_error = (
-            _norm(
-                tuple(
-                    float(commanded_velocity[i]) - float(measured_velocity[i])
-                    for i in range(3)
-                )
-            )
-            if commanded_velocity is not None and measured_velocity is not None
-            else 0.0
-        )
-        tracking_growth = 0.0
-        if self._previous_tracking_error is not None:
-            tracking_growth = max(0.0, tracking_error - self._previous_tracking_error)
-        stall_score = max(
-            velocity_deficit / self.velocity_deficit_scale,
-            tracking_growth / self.tracking_growth_scale,
-        )
+            speed = _norm(commanded_velocity[:2])
+            if speed > self.min_command_speed:
+                ux, uy = commanded_velocity[0] / speed, commanded_velocity[1] / speed
+                along = measured_velocity[0] * ux + measured_velocity[1] * uy
+                stall_score = max(0.0, (speed - along) / speed)
+                command_direction = (ux, uy, 0.0)
         self._stall_history.append((timestamp, stall_score, residual))
         self._trim(self._stall_history, timestamp, self.stall_window_seconds)
+        sustained_stall = min(item[1] for item in self._stall_history)
 
         self.last_impact_score = impact_score
-        self.last_stall_score = stall_score
+        self.last_stall_score = sustained_stall
 
         self._previous_residual = residual
         self._previous_timestamp = timestamp
-        self._previous_tracking_error = tracking_error
 
-        self.last_impact_ready = self._window_ready(
-            self._impact_history, timestamp, self.impact_window_seconds
+        self.last_impact_ready = (
+            timestamp - self._start_time >= self.impact_window_seconds
         )
-        self.last_stall_ready = self._window_ready(
-            self._stall_history, timestamp, self.stall_window_seconds
+        self.last_stall_ready = (
+            timestamp - self._stall_start >= self.stall_window_seconds
         )
         if (
             self._last_alarm_time is not None
@@ -204,50 +185,25 @@ class C1Detector:
         ):
             return None
 
-        candidates = []
-        if self.last_impact_ready:
-            candidates.append(
-                ("impact", max(self._impact_history, key=lambda item: item[1]))
-            )
-        if self.last_stall_ready:
-            strongest_stall = max(self._stall_history, key=lambda item: item[1])
-            sustained_score = min(item[1] for item in self._stall_history)
-            candidates.append(
-                (
-                    "stall",
-                    (strongest_stall[0], sustained_score, strongest_stall[2]),
-                )
-            )
-        if not candidates:
+        impact = max(self._impact_history, key=lambda item: item[1])
+        if self.last_impact_ready and impact[1] >= self.impact_threshold:
+            # Direction from the largest residual, not from the largest jerk: the jerk is as
+            # large when the spike ends, and the residual there is only noise.
+            peak = max(self._impact_history, key=lambda item: _norm(item[2]))
+            channel, score = "impact", impact[1]
+            direction = _unit(peak[2])  # _unit() already flips the sign
+        elif (
+            self.last_stall_ready
+            and command_direction is not None
+            and sustained_stall >= self.stall_threshold
+        ):
+            channel, score, direction = "stall", sustained_stall, command_direction
+        else:
             return None
-
-        candidates = [
-            item
-            for item in candidates
-            if item[1][1]
-            >= (self.impact_threshold if item[0] == "impact" else self.stall_threshold)
-        ]
-        if not candidates:
-            return None
-
-        channel, candidate = max(candidates, key=lambda item: item[1][1])
         self._last_alarm_time = timestamp
-        return C1Detection(
-            score=candidate[1],
-            channel=channel,
-            direction=_unit(candidate[2]),
-        )
-
-    @staticmethod
-    def _window_ready(
-        history: Deque[Tuple[float, float, Vector]],
-        timestamp: float,
-        window_seconds: float,
-    ) -> bool:
-        return (
-            bool(history)
-            and timestamp - history[0][0] + 1.0e-9 >= window_seconds
-        )
+        self._stall_history.clear()
+        self._stall_start = timestamp
+        return C1Detection(score=score, channel=channel, direction=direction)
 
     @staticmethod
     def _trim(
@@ -275,12 +231,12 @@ class C1DetectorNode(Node):
         self.declare_parameter("channel_topic", "/project/c1/channel")
         self.declare_parameter("output_frame", "map")
         self.declare_parameter("gravity", 9.80665)
-        self.declare_parameter("response_gain", 2.0)
+        self.declare_parameter("response_gain", 0.0)
         self.declare_parameter("velocity_deficit_scale", 0.2)
         self.declare_parameter("tracking_growth_scale", 0.5)
         self.declare_parameter("alarm_threshold", 1.5)
-        self.declare_parameter("impact_threshold", 1.5)
-        self.declare_parameter("stall_threshold", 1.5)
+        self.declare_parameter("impact_threshold", 15.0)
+        self.declare_parameter("stall_threshold", 0.6)
         self.declare_parameter("lockout_seconds", 0.5)
 
         detector = C1Detector(

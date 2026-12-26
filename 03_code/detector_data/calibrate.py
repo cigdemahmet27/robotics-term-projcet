@@ -104,10 +104,10 @@ def main():
     fitted_gain = fit_gain(paths)
     gain_warning = None
     if fitted_gain <= 0.0:
-        gain = 2.0
+        gain = 0.0
         gain_warning = (
             "collision-free command/odometry data did not identify a positive "
-            "instantaneous response gain; retained the provisional gain 2.0"
+            "instantaneous response gain; the command term is switched off (gain 0)"
         )
     else:
         gain = fitted_gain
