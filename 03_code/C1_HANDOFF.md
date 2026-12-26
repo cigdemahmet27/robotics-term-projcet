@@ -37,6 +37,25 @@ On Windows, if the check complains about whitespace or line endings, add `--igno
 3. **Direction:** use the sample with the largest residual norm in the window. `_unit()` already flips the sign, so do not negate again.
 4. **Stall:** score = missing share of the commanded horizontal speed, `(commanded − measured along the command) / commanded`, only when the command is above 0.05 m/s. Alarm when the **smallest** score in the last 1.5 s is above the threshold. The direction is the commanded direction. Restart the window after every alarm.
 
+## B1: use the sliding window as in the paper
+
+Our B1 must behave like Air Bumper, otherwise the comparison with C1 is not fair. Two points:
+
+**1. When the alarm fires.** The paper (Sec. IV-A) and the original code (`02_baseline_code/air_bumper/src/imu_detection.cpp`, `check_collision_accel` and `imu_cb`) wait for N = 10 samples after the first one above the threshold and then use the **strongest** one. Our `b1_detector.py` alarms on the **first** sample above the threshold, so the direction comes from that sample, even if a stronger one follows.
+
+Fix: [`b1_window.patch`](b1_window.patch), tested, **not applied**. It changes only `b1_detector.py`, so it can be applied together with the C1 patch:
+
+```bash
+git apply --check 03_code/b1_window.patch && git apply 03_code/b1_window.patch
+```
+
+- Samples −25, −48, −30 m/s²: the old code would alarm at 25, the patch reports 48.
+- S4 recordings: still 32/36 contacts and 0 false alarms. Live: goal reached in `detour` and `S1-03`.
+- The alarm comes about 36 ms later (10 samples at 250 Hz). This is part of Air Bumper's method: include it when you compare delays.
+- **Expect no change in the direction numbers.** In our recordings the first sample is also the strongest one in 26 of 26 hits at 20 m/s² (28 of 30 at 5 m/s²), and the mean direction error stays at about 7°. The reason to change it is that B1 then follows the paper.
+
+**2. N is a number of samples, not a time.** Our IMU runs at 250 Hz, so N = 10 is **0.04 s**. At 50 Hz the same N is 0.2 s, five times longer. State our rate and the window in seconds in the report. ⚠️ 50 Hz for the original simulation is not confirmed: it reads `mavros/imu/data`, but no rate is written in the paper or in the copied code. Keep N = 10 as in the paper. A 0.2 s window (N = 50) gave the same directions on our recordings.
+
 ## How to check it
 
 No simulator needed, about a minute:
