@@ -147,7 +147,7 @@ def drone(start=(0.0, 0.0), imu_noise_scale=1.0):
     return f"""<model name='x3'><pose>{start[0]} {start[1]} 0.26 0 0 0</pose>
 <link name='base_link'><enable_wind>true</enable_wind><inertial><mass>1.5</mass><inertia><ixx>0.0347563</ixx><iyy>0.07</iyy><izz>0.0977</izz></inertia></inertial>
 <collision name='cage'><geometry><cylinder><radius>{CAGE_R}</radius><length>0.5</length></cylinder></geometry>
-<surface><friction><ode><mu>0.2</mu><mu2>0.2</mu2></ode></friction></surface></collision>
+<surface><contact><ode><kp>4000</kp><kd>45</kd></ode></contact><friction><ode><mu>0.2</mu><mu2>0.2</mu2></ode></friction></surface></collision>
 <visual name='body'><geometry><box><size>0.22 0.16 0.08</size></box></geometry><material><ambient>0.1 0.1 0.3 1</ambient><diffuse>0.1 0.1 0.3 1</diffuse></material>{hid}</visual>
 <visual name='cage'><transparency>0.35</transparency><geometry><cylinder><radius>{CAGE_R}</radius><length>0.5</length></cylinder></geometry>{orange}{hid}</visual>
 <sensor name='imu' type='imu'><always_on>1</always_on><update_rate>250</update_rate><topic>/imu</topic>{imu_noise_xml(imu_noise_scale)}</sensor>
@@ -194,7 +194,7 @@ def world(scenario, seed=0, camera=True, imu_noise_scale=None):
     m += [pane(i, p) for i, p in enumerate(s["panes"])] + ([mover(s["mover"])] if s["mover"] else [])
     m.append(box("goal", (*s["goal"], 0.01), (0.7, 0.7, 0.02), "0.1 0.8 0.2", HIDDEN, False))
     return f"""<?xml version='1.0'?><sdf version='1.9'><world name='demo'>
-<physics name='p' type='ignored'><max_step_size>0.002</max_step_size><real_time_factor>1</real_time_factor></physics>
+<physics name='p' type='ignored'><max_step_size>0.004</max_step_size><real_time_factor>1</real_time_factor></physics>
 <plugin filename='gz-sim-physics-system' name='gz::sim::systems::Physics'/>
 <plugin filename='gz-sim-user-commands-system' name='gz::sim::systems::UserCommands'/>
 <plugin filename='gz-sim-scene-broadcaster-system' name='gz::sim::systems::SceneBroadcaster'/>

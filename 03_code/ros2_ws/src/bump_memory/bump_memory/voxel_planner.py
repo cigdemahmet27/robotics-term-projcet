@@ -22,7 +22,7 @@ from std_msgs.msg import String
 from .core.grid import astar
 from .core.suite import spec
 from .core.voxel_map import VoxelMap3D
-from .util import cloud_world_offsets, rotation, spin, xyz
+from .util import cloud_world_rays, rotation, spin, xyz
 from .worlds import GOAL_Z, ROOM
 
 
@@ -80,11 +80,15 @@ class VoxelPlanner(Node):
     def lidar(self, m):
         if self.pos is None or self.pos[2] < 0.7:
             return
-        offsets = cloud_world_offsets(m, self.rot)
-        hits = offsets + self.pos
-        keep = (hits[:, 2] >= 0.15) & (hits[:, 2] <= ROOM["height"] - 0.1)
-        if keep.any():
-            self.vmap.integrate(self.pos, hits[keep])
+        hit_off, free_off = cloud_world_rays(m, self.rot)
+        sensor_xyz = self.pos + np.array([0.0, 0.0, 0.1])
+        hits = hit_off + self.pos if len(hit_off) else hit_off
+        frees = free_off + self.pos if len(free_off) else free_off
+        if len(hits) or len(frees):
+            self.vmap.integrate(
+                sensor_xyz, hits, free_xyz=frees,
+                z_mark_min=0.15, z_mark_max=ROOM["height"] - 0.1,
+            )
         self.scans += 1
 
     def marks(self, m):
@@ -108,7 +112,7 @@ class VoxelPlanner(Node):
     def plan(self):
         if self.pos is None or self.scans < 5:
             return
-        occ = self.vmap.slice_2d(0.7, 1.7)
+        occ = self.vmap.slice_2d(0.85, 1.55)
         self.publish_map(occ)
         if self.approach or self.waypoints:
             return

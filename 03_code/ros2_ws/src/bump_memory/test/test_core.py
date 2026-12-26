@@ -167,12 +167,26 @@ def test_phantom_needs_no_obstacle_nearby():
 def test_voxel_map_3d_marks_clears_and_slices():
     vm = VoxelMap3D(0, 0, 0, 4, 4, 2.4, res=0.1)
     for _ in range(3):
-        vm.integrate([0.5, 2.0, 1.2], [[3.05, 2.0, 1.2]])
+        vm.integrate([0.5, 2.0, 1.3], [[3.05, 2.0, 1.2]])
     assert vm.occupied[vm.cell([3.05, 2.0, 1.2])]
-    assert vm.slice_2d(0.7, 1.7)[vm.cell_2d([3.05, 2.0])]
-    for _ in range(8):
-        vm.integrate([0.5, 2.0, 1.2], [[3.85, 2.0, 1.2]])
+    assert vm.slice_2d(0.85, 1.55)[vm.cell_2d([3.05, 2.0])]
+    for _ in range(6):
+        vm.integrate([0.5, 2.0, 1.3], [[3.85, 2.0, 1.2]])
     assert not vm.occupied[vm.cell([3.05, 2.0, 1.2])]
+
+
+def test_voxel_map_3d_clears_retracted_panel_with_sky_rays():
+    vm = VoxelMap3D(0, 0, 0, 8, 4, 2.4, res=0.1)
+    sensor = np.array([2.5, 2.0, 1.3])
+    # Upward beam hits panel at x=3.5, z=1.55 (inside flight slice)
+    for _ in range(5):
+        vm.integrate(sensor, np.array([[3.55, 2.0, 1.55]]))
+    assert vm.slice_2d(0.85, 1.55)[vm.cell_2d([3.55, 2.0])]
+    # Panel retracts: upward beam escapes out open top of room as a free-space sky ray
+    sky_end = sensor + np.array([1.05, 0.0, 0.25]) * 5.0
+    for _ in range(6):
+        vm.integrate(sensor, np.empty((0, 3)), free_xyz=np.array([sky_end]))
+    assert not vm.slice_2d(0.85, 1.55)[vm.cell_2d([3.55, 2.0])]
 
 
 def test_voxel_map_3d_edt_and_gradient():

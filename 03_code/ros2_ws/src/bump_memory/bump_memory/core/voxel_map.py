@@ -2,8 +2,9 @@
 
 Pure NumPy/OpenCV module (no ROS dependency) used by VoxelPlanner. Maintains a 3D
 log-odds grid over [xmin, xmax] x [ymin, ymax] x [zmin, zmax], performs vectorized
-3D raycasting, computes 3D EDT + gradient, and projects a flight-corridor horizontal
-slice for 2D/3D A* and `/lidar_map` visualization.
+3D raycasting (including free-space sky/no-return rays so retracted dynamic obstacles
+clear rapidly across all z layers), computes 3D EDT + gradient, and projects a
+flight-corridor horizontal slice for A* and `/lidar_map` visualization.
 """
 import math
 
@@ -17,7 +18,7 @@ def _edt_2d(occ):
 
 
 class VoxelMap3D:
-    def __init__(self, xmin, ymin, zmin, xmax, ymax, zmax, res=0.1, max_rays=480):
+    def __init__(self, xmin, ymin, zmin, xmax, ymax, zmax, res=0.1, max_rays=640):
         self.res = float(res)
         self.max_rays = int(max_rays)
         self.origin = np.array([xmin, ymin, zmin], dtype=float)
@@ -26,6 +27,7 @@ class VoxelMap3D:
         self.nz = int(round((zmax - zmin) / self.res))
         self.shape = (self.nz, self.ny, self.nx)
         self.logodds = np.zeros(self.shape, dtype=np.float32)
+        self._phase = 0
 
     @property
     def shape_2d(self):
@@ -59,28 +61,68 @@ class VoxelMap3D:
             m[ijk[ok, 2], ijk[ok, 1], ijk[ok, 0]] = True
         return m
 
-    def integrate(self, sensor_xyz, hits_xyz):
-        """Mark occupied voxels at 3D LiDAR endpoints and clear voxels along rays."""
-        if len(hits_xyz) == 0:
-            return
-        hits = np.asarray(hits_xyz, dtype=float)
-        if len(hits) > self.max_rays:
-            step = max(1, len(hits) // self.max_rays)
-            hits = hits[::step]
+    def _subsample(self, pts, limit):
+        if len(pts) <= limit:
+            return pts
+        step = max(1, len(pts) // limit)
+        offset = self._phase % step
+        return pts[offset::step]
+
+    def _free_beam_mask(self, pts):
+        """Mark free voxels along rays with +/-0.05 m vertical beam width to avoid ring-gap stranding."""
+        m = self._mask(pts)
+        for dz in (-0.05, 0.05):
+            shifted = pts.copy()
+            shifted[:, 2] += dz
+            m |= self._mask(shifted)
+        return m
+
+    def integrate(self, sensor_xyz, hits_xyz, free_xyz=None, z_mark_min=0.15, z_mark_max=None):
+        """Mark occupied voxels at 3D LiDAR endpoints and clear voxels along rays.
+
+        `hits_xyz` endpoints clear along each ray and mark occupied when within
+        [z_mark_min, z_mark_max]. Optional `free_xyz` (e.g. open-sky / max-range rays)
+        clears traversed voxels without marking any occupied endpoint.
+        """
         origin = np.asarray(sensor_xyz, dtype=float)[:3]
-        d = hits - origin
-        r = np.linalg.norm(d, axis=1, keepdims=True)
-        max_r = float(r.max())
-        if max_r <= 1e-6:
-            return
-        s = np.arange(0.0, max_r, self.res * 0.85)[None, :]
-        inside = s < (r - 1.5 * self.res)
-        rays = origin + (d / np.maximum(r, 1e-6))[:, None, :] * s[..., None]
-        hit_mask = self._mask(hits)
-        if inside.any():
-            free_mask = self._mask(rays[inside]) & ~hit_mask
-            self.logodds[free_mask] -= 0.4
-        self.logodds[hit_mask] += 0.9
+        self._phase += 1
+        hit_mask = np.zeros(self.shape, dtype=bool)
+        free_mask = np.zeros(self.shape, dtype=bool)
+
+        if len(hits_xyz) > 0:
+            hits = self._subsample(np.asarray(hits_xyz, dtype=float), self.max_rays)
+            d = hits - origin
+            r = np.linalg.norm(d, axis=1, keepdims=True)
+            max_r = float(r.max())
+            if max_r > 1e-6:
+                s = np.arange(0.0, max_r, self.res * 0.75)[None, :]
+                inside = s < (r - 1.5 * self.res)
+                rays = origin + (d / np.maximum(r, 1e-6))[:, None, :] * s[..., None]
+                z_ok = hits[:, 2] >= z_mark_min
+                if z_mark_max is not None:
+                    z_ok &= hits[:, 2] <= z_mark_max
+                if z_ok.any():
+                    hit_mask = self._mask(hits[z_ok])
+                if inside.any():
+                    free_mask |= self._free_beam_mask(rays[inside])
+
+        if free_xyz is not None and len(free_xyz) > 0:
+            ends = self._subsample(np.asarray(free_xyz, dtype=float), self.max_rays // 2)
+            d = ends - origin
+            r = np.linalg.norm(d, axis=1, keepdims=True)
+            max_r = float(r.max())
+            if max_r > 1e-6:
+                s = np.arange(0.0, max_r, self.res * 0.75)[None, :]
+                inside = s < r
+                rays = origin + (d / np.maximum(r, 1e-6))[:, None, :] * s[..., None]
+                if inside.any():
+                    free_mask |= self._free_beam_mask(rays[inside])
+
+        clear = free_mask & ~hit_mask
+        if clear.any():
+            self.logodds[clear] -= 0.7
+        if hit_mask.any():
+            self.logodds[hit_mask] += 0.9
         np.clip(self.logodds, -2.0, 3.5, out=self.logodds)
 
     @property
@@ -92,7 +134,6 @@ class VoxelMap3D:
         occ = self.occupied if occ is None else occ
         if not occ.any():
             return np.full(self.shape, np.inf, dtype=np.float32)
-        # Exact 3D EDT from the 2D ones: d(z)^2 = min over layers k of d2D_k^2 + (z - k)^2
         layers = np.flatnonzero(occ.any(axis=(1, 2)))
         sq = np.stack([_edt_2d(occ[k]) ** 2 for k in layers])
         z = np.arange(self.nz, dtype=np.float32)
@@ -108,7 +149,7 @@ class VoxelMap3D:
         gz, gy, gx = np.gradient(edt)
         return float(edt[iz, iy, ix]), np.array([gx[iz, iy, ix], gy[iz, iy, ix], gz[iz, iy, ix]], dtype=float)
 
-    def slice_2d(self, z_min=0.7, z_max=1.7):
+    def slice_2d(self, z_min=0.85, z_max=1.55):
         """Project occupied voxels within [z_min, z_max] into a 2D occupancy grid (ny, nx)."""
         z0 = max(0, int(math.floor((z_min - self.origin[2]) / self.res)))
         z1 = min(self.nz, int(math.ceil((z_max - self.origin[2]) / self.res)))
