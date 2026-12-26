@@ -1,5 +1,7 @@
 # Final report
 
+⚠️ **Submission closes Monday 28.12.2026 at 08:00.**
+
 IEEE conference LaTeX, **5–8 pages**. Requirements: [`00_course/final_deliverables.md`](../00_course/final_deliverables.md).
 
 ```bash

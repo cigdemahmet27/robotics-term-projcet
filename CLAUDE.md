@@ -18,9 +18,9 @@ Layout:
 - `06_report/`: the final report (IEEE conference LaTeX, `main.tex`); red `\todo{owner}{...}` notes mark what each member still has to write. `06_slides/` is a local draft, not in git.
 - `GLOSSARY.md`: definitions of terms.
 
-## Final deliverables (announced 26.12.2026)
+## Final deliverables (⚠️ submission closes 28.12.2026 at 08:00)
 
-Full list and checklist: `00_course/final_deliverables.md`. Report PDF in the IEEE conference LaTeX template, **5–8 pages**, with nine required sections (Team Roles and Individual Contributions is mandatory and must be detailed); presentation video of **max 7 minutes** with all members speaking (YouTube link in a `.txt`); slides as PDF; code as one `.zip`. Every member must be able to explain the implementation in the Q&A. No extensions or late submissions; the announcement gave no submission date.
+Full list and checklist: `00_course/final_deliverables.md`. Report PDF in the IEEE conference LaTeX template, **5–8 pages**, with nine required sections (Team Roles and Individual Contributions is mandatory and must be detailed); presentation video of **max 7 minutes** with all members speaking (YouTube link in a `.txt`); slides as PDF; code as one `.zip`. Every member must be able to explain the implementation in the Q&A. No extensions or late submissions.
 
 ## Hard constraints from the guidelines (proposal)
 

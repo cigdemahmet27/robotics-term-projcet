@@ -1,5 +1,7 @@
 # Project plan: from the proposal to the presentation
 
+> ⚠️ **Update 26.12.2026:** the report, video, slides and code are due **28.12.2026 at 08:00**, before the 30.12 presentation. This replaces the later dates in §4, and the video limit is 7 minutes. See [`final_deliverables.md`](../00_course/final_deliverables.md).
+
 Written 12.12.2026. Source of truth: [`04_proposal/Proposal_AirBumper.md`](../04_proposal/Proposal_AirBumper.md) (round 2, final).
 
 > **Rule 1: the proposal is our contract.** Every task below traces to a section, table or sentence of the proposal. Nothing outside the proposal is built until the **core** (B1, B2, Ours and E1–E6) is done.

@@ -1,6 +1,8 @@
 # Final deliverables: requirements
 
-> From the course announcement (received 26.12.2026). ⚠️ It gives **no submission date or time**, and says Q&A details will follow. Check the course page.
+> ⚠️ **Submission closes Monday 28.12.2026 at 08:00** (opened 21.12.2026 00:00). No extensions, no late submissions.
+>
+> From the course announcement (received 26.12.2026). Q&A details will follow.
 
 ## What we submit
 

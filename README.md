@@ -14,7 +14,7 @@
 | 06.12.2026 | ✅ Round-2 revision written (core/additional split, Tables I–V cited, low-speed detection); merged with Cumali's draft; Egemen's review pending |
 | TBA | Round-2 (revised) proposal submission |
 | **30.12.2026** | Project presentation |
-| ⚠️ date not announced | Report (5–8 pages), video (max 7 min), slides, code → [`00_course/final_deliverables.md`](00_course/final_deliverables.md) |
+| ⚠️ **28.12.2026, 08:00** | **Final submission closes:** report (5–8 pages), video (max 7 min), slides, code → [`00_course/final_deliverables.md`](00_course/final_deliverables.md) |
 
 ---
 
