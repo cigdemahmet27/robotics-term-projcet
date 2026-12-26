@@ -42,6 +42,12 @@ ap.add_argument("--memory", default="permanent,c2")
 ap.add_argument("--tau", default="240")
 ap.add_argument("--v-max", type=float, default=1.0)
 ap.add_argument("--v-safe", type=float, default=0.3)
+ap.add_argument("--b1-threshold", type=float, default=None)
+ap.add_argument("--response-gain", type=float, default=None)
+ap.add_argument("--impact-threshold", type=float, default=None)
+ap.add_argument("--stall-threshold", type=float, default=None)
+ap.add_argument("--velocity-deficit-scale", type=float, default=None)
+ap.add_argument("--tracking-growth-scale", type=float, default=None)
 ap.add_argument("--seeds", default="1")
 ap.add_argument("--duration", type=float, default=300.0)
 ap.add_argument("--record", action="store_true")
@@ -91,6 +97,16 @@ def run(job):
         f"record:={str(a.record).lower()}", f"log_data:={str(a.log_data).lower()}",
         f"out:={d}",
     ]
+    for name, value in (
+        ("b1_threshold", a.b1_threshold),
+        ("response_gain", a.response_gain),
+        ("impact_threshold", a.impact_threshold),
+        ("stall_threshold", a.stall_threshold),
+        ("velocity_deficit_scale", a.velocity_deficit_scale),
+        ("tracking_growth_scale", a.tracking_growth_scale),
+    ):
+        if value is not None:
+            cmd.append(f"{name}:={value}")
     try:
         for _attempt in range(3):
             with open(d / "launch.log", "w") as log:

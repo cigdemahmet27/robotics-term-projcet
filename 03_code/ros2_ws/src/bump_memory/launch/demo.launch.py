@@ -18,7 +18,9 @@ from bump_memory.worlds import start_pose, world
 ARGS = dict(detector="oracle", memory="c2", scenario="door", tau_invisible="600.0",
             v_safe="0.3", v_max="1.0", duration="120.0", out="", label="", gui="false",
             rviz="false", record="true", seed="0", patrol="false", log_data="false",
-            imu_noise_scale="-1.0")
+            imu_noise_scale="-1.0", b1_threshold="20.0", response_gain="2.0",
+            impact_threshold="1.5", stall_threshold="1.5",
+            velocity_deficit_scale="0.2", tracking_growth_scale="0.5")
 
 WINDOWS = os.name == "nt"
 GZ = "gz.bat" if WINDOWS else "gz"
@@ -65,12 +67,33 @@ def setup(ctx):
     if package is None:
         raise ValueError("detector must be oracle, b1, or c1")
     executable = a["detector"] + "_detector"
+    detector_params = dict(sim)
+    detector_args = ["--ros-args", "-p", "use_sim_time:=true"]
+    if a["detector"] == "b1":
+        detector_params["threshold"] = float(a["b1_threshold"])
+        detector_args.extend(["-p", f"threshold:={a['b1_threshold']}"])
+    elif a["detector"] == "c1":
+        detector_params.update(
+            response_gain=float(a["response_gain"]),
+            impact_threshold=float(a["impact_threshold"]),
+            stall_threshold=float(a["stall_threshold"]),
+            velocity_deficit_scale=float(a["velocity_deficit_scale"]),
+            tracking_growth_scale=float(a["tracking_growth_scale"]),
+        )
+        for name in (
+            "response_gain",
+            "impact_threshold",
+            "stall_threshold",
+            "velocity_deficit_scale",
+            "tracking_growth_scale",
+        ):
+            detector_args.extend(["-p", f"{name}:={a[name]}"])
     if WINDOWS and package == "collision_detection":
         exe = os.path.join(get_package_prefix(package), "lib", package, executable + ".exe")
-        detector = ExecuteProcess(cmd=[os.environ.get("ComSpec", "cmd.exe"), "/c", exe, "--ros-args", "-p", "use_sim_time:=true"],
+        detector = ExecuteProcess(cmd=[os.environ.get("ComSpec", "cmd.exe"), "/c", exe, *detector_args],
                                   output="screen")
     else:
-        detector = Node(package=package, executable=executable, output="screen", parameters=[sim])
+        detector = Node(package=package, executable=executable, output="screen", parameters=[detector_params])
 
     acts = [
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="log",
