@@ -39,7 +39,7 @@ def evaluate_flight(path, config):
     imu, odom, cmd, contacts = z["imu"], z["odom"], z["cmd_vel"], z["contacts"]
     oi = np.searchsorted(odom[:, 0], imu[:, 0], side="right") - 1
     ci = np.searchsorted(cmd[:, 0], imu[:, 0], side="right") - 1
-    b1 = B1Detector()
+    b1 = B1Detector(threshold=config.get("b1_threshold", 20.0))
     c1 = C1Detector(
         response_model=ResponseModel(config.get("response_gain", 2.0)),
         alarm_threshold=config.get("alarm_threshold", 1.0),
@@ -113,6 +113,7 @@ def main():
         with open(args.calibration) as handle:
             calibration = json.load(handle)
         config["response_gain"] = calibration["response_gain"]
+        config["b1_threshold"] = calibration.get("b1_threshold", 20.0)
         config["impact_threshold"] = calibration["thresholds"]["impact"]["threshold"]
         config["stall_threshold"] = calibration["thresholds"]["stall"]["threshold"]
 
@@ -163,6 +164,12 @@ def main():
                 float(np.mean(metrics.pop("latencies"))) if metrics["latencies"] else None
             )
     output["E2"] = e2
+    eligible_speeds = []
+    for group in e2.values():
+        c1_metrics = group["detectors"].get("C1", {})
+        if c1_metrics.get("events") and c1_metrics.get("TPR", 0.0) >= 0.95:
+            eligible_speeds.append(float(group["speed"]))
+    output["v_safe"] = min(eligible_speeds) if eligible_speeds else None
 
     e3 = {}
     for detector in ("B1", "C1"):

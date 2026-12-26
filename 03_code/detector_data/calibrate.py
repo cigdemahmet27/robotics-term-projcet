@@ -79,6 +79,19 @@ def collect_scores(paths, gain):
     return impact, stall, seconds
 
 
+def collect_b1_scores(paths):
+    scores, seconds = [], 0.0
+    for path in paths:
+        z = np.load(path)
+        imu = z["imu"]
+        for row in imu:
+            corrected = np.asarray(corrected_acceleration(row[1:4]))
+            scores.append(float(np.max(np.abs(corrected))))
+        if len(imu):
+            seconds += float(imu[-1, 0] - imu[0, 0])
+    return scores, seconds
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("data", help="collision-free calibration directory")
@@ -99,6 +112,7 @@ def main():
     else:
         gain = fitted_gain
     impact, stall, seconds = collect_scores(paths, gain)
+    b1_scores, b1_seconds = collect_b1_scores(paths)
     hours = max(seconds / 3600.0, 1e-9)
     thresholds = {}
     for name, scores, target in (
@@ -112,6 +126,7 @@ def main():
             "samples": len(scores),
             "target_false_alarms_per_hour": target,
         }
+    b1_alpha = min(0.5, 5.0 * max(b1_seconds / 3600.0, 1e-9) / max(len(b1_scores), 1))
     result = {
         "method": "split_conformal_collision_free",
         "calibration_flights": [os.path.basename(os.path.dirname(p)) for p in paths],
@@ -120,6 +135,9 @@ def main():
         "response_gain_warning": gain_warning,
         "duration_seconds": seconds,
         "thresholds": thresholds,
+        "b1_threshold": ConformalCalibrator(b1_alpha).fit(b1_scores),
+        "b1_threshold_alpha": b1_alpha,
+        "b1_threshold_target_false_alarms_per_hour": 5.0,
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w") as handle:
