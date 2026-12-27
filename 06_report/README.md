@@ -8,19 +8,8 @@ IEEE conference LaTeX, **5–8 pages**. Requirements: [`00_course/final_delivera
 cd 06_report && latexmk -pdf main.tex      # or upload this folder to Overleaf
 ```
 
-- Red `[TODO name: ...]` = text to write; the name is the owner. Black text is already written, please review it.
-- **Before submitting:** no `\todo` left. `\todosfalse` at the top of `main.tex` only hides them, so check with `grep -n '\\todo{' main.tex`.
-- Only write results that were measured. If an experiment was not run, say so under limitations.
+✅ **All sections are written (27.12.2026).** Every member should read the whole report before submission, above all their own row in Table V.
 
-| Section | Owner | Status |
-|---|---|---|
-| Abstract, Conclusion | all | ❌ last, once results are in |
-| Project Description, Related Work | Ahmet | ⚠️ draft from the proposal |
-| Problem Definition | Cumali (detection), Ahmet (memory) | ⚠️ draft |
-| Methodology: simulation, planner | Egemen | ❌ |
-| Methodology: C1 | Cumali | ❌ |
-| Methodology: recovery, C2 | Ahmet | ⚠️ draft |
-| Experiments, Results: E1–E3, E6 | Cumali | ❌ |
-| Experiments, Results: E4 | Ahmet | ⚠️ draft with final numbers |
-| Experiments, Results: E5 | Egemen | ❌ |
-| Team Roles | each member writes their own | ❌ |
+- Only write results that were measured. If an experiment was not run, say so under limitations.
+- `figures/worlds.pdf` comes from `03_code/experiments/worlds_figure.py`, `results.png` from `03_code/experiments/figure.py`.
+- With VS Code open, LaTeX Workshop may build at the same time as `latexmk` and break the PDF. Use only one of them.

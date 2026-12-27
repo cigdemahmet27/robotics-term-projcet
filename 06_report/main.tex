@@ -1,5 +1,4 @@
 % Final report, YZV406E Robotics. IEEE conference template, 5-8 pages.
-% Red [TODO name: ...] = still to write. None may be left in the submitted version.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage[utf8]{inputenc}
@@ -13,11 +12,10 @@
 \usepackage{microtype}
 \usepackage{dblfloatfix}
 \usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \graphicspath{{figures/}}
 
-\newif\iftodos
-\todostrue            % \todosfalse hides the notes
-\newcommand{\todo}[2]{\iftodos{\color{red}[\textbf{TODO #1:} #2]}\fi}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \begin{document}
@@ -36,7 +34,7 @@
 \maketitle
 
 \begin{abstract}
-\todo{all}{Write last, 150--200 words: problem (LiDAR cannot see glass), gap in Air Bumper (fixed threshold, permanent marks), our two contributions, main numbers, main limitation.}
+LiDAR-guided aerial robots cannot see glass, so they must detect a collision, recover from it and remember the obstacle. Air Bumper does this with a fixed acceleration threshold and permanent collision marks. Gentle contacts can stay below the threshold, and a mark keeps blocking the way after a door has opened. We address both limits. C1 calibrates its detection thresholds on contact-free flight to a target false-alarm rate and adds a channel for a vehicle that is stuck. C2 is a collision memory whose belief decays at a rate that depends on what the LiDAR saw at the contact. In Gazebo simulations, C1 found all 300 test contacts from 0.1 to 1.0\,m/s, while the published threshold found 249. With changing obstacles, C2 reached the goal in 6 of 6 worlds and permanent memory in 3 of 6, and the full system succeeded in 18 of 18 flights against 8 of 18. With only six such worlds these differences are not statistically significant. The flown thresholds missed the target of 5 false alarms per hour (8.2 measured). In an additional offline analysis, calibration in 14 instead of 4 wind worlds met it, with 4.8 per hour on the same flights and 4.2 in 20 new worlds.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -56,7 +54,33 @@ Our project has two parts:
 \item \textbf{C2, selective memory:} a collision memory that uses LiDAR evidence and decaying belief to keep glass and forget transient obstacles.
 \end{itemize}
 
-\todo{all}{Overview figure of the pipeline: detect, estimate, recover, remember, replan. Mark C1 and C2. End with one sentence on the main result.}
+Fig.~\ref{fig:pipeline} shows how both parts fit into the navigation loop. In our tests the memory brings the largest gain when obstacles change, and calibration rather than a new score is what makes gentle contacts detectable.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]},
+ n/.style={draw=black!60, rounded corners=2pt, align=center, minimum height=11mm, text width=24mm, fill=black!4},
+ o/.style={n, draw=blue!60!black, fill=blue!12, thick}, l/.style={font=\scriptsize, midway, align=center}]
+\node[n] (s) {\textbf{Simulated MAV}\\IMU, odometry};
+\node[o, right=11mm of s] (d) {\textbf{C1: detect}\\impact or stall,\\direction $\hat{\mathbf{C}}$};
+\node[n, right=15mm of d] (r) {\textbf{Recover}\\setpoint $\mathbf{p}_r$};
+\node[n, right=15mm of r] (c) {\textbf{Control}\\velocity commands};
+\node[n, below=9mm of s] (m) {\textbf{LiDAR}\\voxel map};
+\node[o, below=9mm of r] (k) {\textbf{C2: remember}\\belief $b_k(t)$, cost};
+\node[n, below=9mm of c] (p) {\textbf{Replan}\\A* path, speed limit};
+\draw[->] (s) -- (d);
+\draw[->] (d) -- node[l,above]{contact} (r);
+\draw[->] (r) -- node[l,above]{priority} (c);
+\draw[->] (d.south) |- node[l,pos=.75,above]{contact} ([yshift=2mm]k.west);
+\draw[->] ([yshift=-2mm]m.east) -- node[l,below]{was the obstacle visible?} ([yshift=-2mm]k.west);
+\draw[->] (k) -- node[l,above]{marks} (p);
+\draw[->] (p) -- (c);
+\draw[->] (m.south) -- ++(0,-4mm) -| node[l,pos=.25,below]{occupied space} (p.south);
+\draw[->] (c.north) -- ++(0,3.5mm) -| node[l,pos=.25,above]{commands} (s.north);
+\end{tikzpicture}
+\caption{The navigation loop. Blue: our contributions. In the baseline B1, C1 is a fixed threshold and C2 a permanent memory. C1 also reads the velocity commands.}
+\label{fig:pipeline}
+\end{figure*}
 
 %==================================================================
 \section{Related Work}
@@ -65,10 +89,15 @@ Our project has two parts:
 
 \textbf{Failure prediction and contact feedback in planning.} Mohammad \emph{et al.}~\cite{gp} predict planner failures from LiDAR geometry before they occur. Interactive-FAR~\cite{ifar} adapts edge costs online from contact with movable obstacles. Both assume that LiDAR detects every obstacle, which fails with glass.
 
-\textbf{Collision detection and calibration.} Model-based residuals are a standard tool for detecting collisions on manipulators~\cite{haddadin}. Conformal prediction~\cite{vovk,angelopoulos} sets thresholds with finite-sample guarantees under exchangeability.
+\textbf{Calibration.} Conformal prediction~\cite{vovk,angelopoulos} sets thresholds with finite-sample guarantees under exchangeability.
 
 \textbf{Proprioceptive collision detection.} IMU-based residuals are a standard way to detect unexpected contact in robots~\cite{haddadin}. For aerial vehicles, Contact Inertial Odometry uses estimated contact forces from onboard inertial sensing to detect collisions and turn them into velocity updates for autonomous navigation~\cite{cio}. Air Bumper applies IMU-based detection and direction estimation to a collision-resilient MAV, using fixed acceleration thresholds~\cite{airbumper,airbumpercode}. Huang \emph{et al.} compare predicted and measured drone responses with adaptive IMU thresholds and add recovery control~\cite{huang}. Tactile flight provides a complementary contact modality for tiny drones~\cite{whisker}. Our contribution keeps the proprioceptive setting but calibrates the decision threshold and adds a commanded-motion stall channel.
-\todo{Ahmet}{Add 2--4 papers on glass detection, dynamic maps or map decay. End with the gap: what none of them does.}
+
+\textbf{Glass in LiDAR maps.} Glass is visible to a laser only near normal incidence. Foster \emph{et al.}~\cite{visagge} therefore extend occupancy grids with the angles from which a cell is visible, and Wang and Wang~\cite{glassslam} detect panels from the intensity profile of the reflection. Such methods need a return from the glass. We assume the worst case, in which there is none, and rely on touch.
+
+\textbf{Maps that forget.} In semi-static environments, the persistence filter~\cite{persistence} estimates the belief that a mapped feature still exists. The spatio-temporal voxel layer~\cite{stvl} clears obstacle voxels as they age. Both work on what a range sensor or camera can observe again. A mark on glass cannot be confirmed or refuted by LiDAR, so its age alone does not say whether it is still valid.
+
+\textbf{Gap.} To our knowledge, none of these works combines contact detection with a calibrated false-alarm rate and a contact memory whose lifetime depends on whether LiDAR could see the obstacle.
 
 %==================================================================
 \section{Problem Definition}
@@ -99,7 +128,14 @@ We ask four research questions:
 \subsection{System overview and simulation}
 The system is a set of ROS~2~\cite{ros2} nodes in Gazebo~\cite{gazebo}. Glass has collision geometry and a visual that the simulated LiDAR masks out, so beams pass through while physics registers the contact. A contact sensor on the cage provides the ground truth.
 
-\todo{Egemen}{Final vehicle, controller (PX4~\cite{px4} or the Gazebo controller), sensors with rates and noise, voxel map with EDT~\cite{edt}, and planner. Describe only what was actually used. Add a node diagram.}
+
+\textbf{Vehicle.} The MAV is a 1.5\,kg quadrotor based on the X3 model, inside a cylindrical cage of radius $l=0.40$\,m and height 0.5\,m. The proposed radius of 0.25\,m was too small because the propellers reach 0.36\,m from the center. The IMU runs at 250\,Hz with Gaussian noise (0.02\,m/s$^2$ and 0.002\,rad/s) and bias. The LiDAR runs at 10\,Hz with $240\times24$ beams over $360^\circ$ and $-7^\circ$ to $52^\circ$ vertically, similar to a Livox Mid-360. Odometry is taken from the simulator at 50\,Hz. The cage contact sensor runs at 100\,Hz and is used only for ground truth and for the oracle detector.
+
+\textbf{Control.} We used Gazebo's multicopter velocity controller instead of PX4~\cite{px4}, which we had proposed. One adapter node sends velocity commands at 50\,Hz, holds a height of 1.2\,m, and gives recovery setpoints priority over the planner until they are reached or 3\,s have passed.
+
+\textbf{Map and planner.} LiDAR scans are integrated into a 3D occupancy map with 0.1\,m voxels, in which beams also clear free space. Because the MAV flies at constant height, the planner uses the slice between 0.85 and 1.55\,m. It computes a Euclidean distance transform~\cite{edt} of this slice, blocks cells closer than 0.55\,m to an obstacle, and runs A* every 0.5\,s. Collision marks are kept apart from the LiDAR map: a blocking mark removes cells, and any other mark adds cost. A follower tracks the path at up to 1.0\,m/s.
+
+\textbf{Implementation.} Detector, recovery, memory and planner are separate Python nodes that exchange contacts, marks and setpoints as ROS~2 messages. A detector or memory can therefore be exchanged without touching the rest. The algorithms are kept free of ROS code and are covered by unit tests. A logger stores the IMU, odometry, commands and contacts of every flight, so that all detectors can be compared on the same recordings.
 
 \subsection{Baseline detection (B1)}
 We reimplemented the Air Bumper baseline as a per-axis corrected-acceleration detector. After subtracting gravity, B1 triggers when any axis exceeds $a^*$, retains the next $N=10$ samples, and reports the strongest sample in that window. The paper threshold is $a^*=20$\,m/s$^2$; conformal calibration on the same contact-free data gives a vehicle-specific retuned value of $1.93$\,m/s$^2$ for a 5/h target. The retuned value is reported offline only; E5 uses the published threshold.
@@ -138,20 +174,28 @@ The belief condition is an addition to our proposal: without it, a door hit twic
 \label{sec:exp}
 
 \subsection{Environments and data}
-Worlds are generated procedurally with fixed seeds and split by world into 50\% training, 20\% calibration and 30\% test. \textbf{S1} has 30 worlds with 1--4 static glass panes and an open passage in every wall. \textbf{S2} has 20 worlds with a transient obstacle: a glass door that opens 20--120\,s after the first hit, a panel that touches the vehicle and leaves, or a pole that hits the cage from above or below.
-\todo{Egemen}{S3 (false-alarm stress) and S4 (fixed-speed contacts), if they were run; flight hours. Figure with example worlds.}
+Worlds are generated procedurally with fixed seeds and split by world into 50\% training, 20\% calibration and 30\% test (S4: one third each). \textbf{S1} has 30 worlds with 1--4 static glass panes and an open passage in every wall. \textbf{S2} has 20 worlds with a transient obstacle: a glass door that opens 20--120\,s after the first hit, a panel that touches the vehicle and leaves, or a pole that hits the cage from above or below.
+\textbf{S3} has 20 windy worlds without obstacles in the flight area. The MAV flies a circuit of six waypoints with sharp turns and a full stop at every second one, with a mean wind of 1.5--3.5\,m/s, gusts with a standard deviation of 1.2--2.5\,m/s, and doubled IMU noise. Every alarm in S3 is a false alarm. \textbf{S4} has 45 worlds in which the MAV flies straight into a glass panel at 0.1, 0.2, 0.3, 0.5 or 1.0\,m/s and at an angle of $0^\circ$, $30^\circ$ or $45^\circ$, with one world per combination in each split. All rooms measure $10\times6.5\times2.4$\,m. The seed of a flight changes the start position by up to 0.15\,m, the sensor noise and the wind. Fig.~\ref{fig:worlds} shows one world of each set. In total we recorded about 1{,}100 valid flights for E1--E6, including 2.1\,h of contact-free flight for calibration and 10.0\,h for testing. A flight with missing sensor data was repeated, whatever its result.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{worlds.pdf}
+\caption{One world of each set from above. Orange dot: start. Green star: goal. Blue: glass (dotted: a door that opens after the first hit). Orange arrow: mean wind.}
+\label{fig:worlds}
+\end{figure*}
+
 
 \subsection{Baselines and configurations}
-Table~\ref{tab:configs} lists the configurations.
+Table~\ref{tab:configs} lists the configurations. B2 has no detection errors, so comparing it with B2 + C2 isolates the memory. B1 with a retuned threshold is evaluated on recordings only.
 \begin{table}[!t]
-\caption{Configurations. \todo{all}{Keep only those that were run.}}
+\caption{Configurations that were flown.}
 \label{tab:configs}
 \centering\footnotesize
 \begin{tabular}{@{}lll@{}}
 \toprule
 ID & Detection & Memory \\
 \midrule
-B1 & Air Bumper threshold & permanent \\
+B1 & Air Bumper threshold (20\,m/s$^2$) & permanent \\
 B2 & oracle (contact sensor) & permanent \\
 B2 + C2 & oracle (contact sensor) & C2 \\
 Ours & C1 & C2 \\
@@ -173,7 +217,6 @@ E1 evaluates closed-loop detector behavior using the E4 flights, while E6 evalua
 Thresholds were set on 2.1\,h of contact-free flight in 4 calibration worlds of S3, with one decision per 0.1\,s and split conformal calibration. A target of 5 false alarms per hour was divided equally between the two channels and gave thresholds of 6.90 (impact) and 0.501 (stall). The same rule retuned B1 from 20 to 1.93\,m/s$^2$. All parameters were frozen before the test flights. E2 uses 300 flights into glass at five speeds and three angles (one world per combination, 20 repeats). E3 uses 10.0\,h of contact-free flight in 6 test worlds with wind. Both detectors were evaluated on the same recordings.
 
 After these tests we ran an additional analysis with 20 new S3 worlds (3.3\,h, contact-free) and 15 new S4 worlds (60 contacts), none of which had been flown before. We compared the frozen thresholds with thresholds from a \emph{wider calibration} that adds the 10 S3 training worlds to the 4 calibration worlds (3.5\,h in total). Its test worlds were not used for calibration, but it was planned after seeing the E3 result and was evaluated on recordings only.
-\todo{Egemen}{Draft; check it.}
 E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 test worlds of S1--S3, with 3 flights of 300\,s per world and system.
 
 %==================================================================
@@ -271,24 +314,29 @@ With only 6 transient worlds, no S2 difference is significant after Holm correct
 Forgetting also has limits. Episodes of 300\,s are short compared with $\tau=240$\,s, so longer missions would forget static glass and hit it again. When a door hit twice was the only passage, C2 still waited about 166\,s, the time until belief falls to 0.5. C2 also touched visible walls 6 times in 18 S2 episodes, while permanent memory never did but flew far fewer legs. We did not isolate the cause.
 
 \subsection{Full system (RQ4)}
-\todo{Egemen}{Draft; check it.}
 With changing obstacles (S2), our system reached the goal in 18 of 18 flights and B1 with permanent memory in 8 of 18. The mean time to goal fell from 172 to 45\,s (difference $-128$\,s, 95\% interval $-222$ to $-37$). With 6 worlds this is not significant after Holm correction. E4 shows the same difference with a perfect detector, so the gain comes mostly from the memory. On static glass (S1) both systems always reached the goal, and ours needed 4.0\,s longer. In the contact-free worlds (S3) our system raised 11 false alarms in 1.5\,h and B1 none. One false alarm made the vehicle back off into a visible obstacle. No flight crashed.
 
 \subsection{Limitations}
 All results are from simulation with Gazebo's velocity controller instead of PX4. Each set has only 6 or 9 test worlds, and repeated flights in a world differ only in start position and noise. With the frozen thresholds the false-alarm target was missed. The wider calibration met it on recordings, but it was chosen after the first test and has not been flown. All flights had a speed limit of 1.0\,m/s. We did not run the additional experiments A1--A3 and did not measure the recovery distance.
-\todo{all}{Remaining limitations, including planned experiments that were not run.}
+The odometry has no drift, the flight height is constant, and glass returns no beams at all, which is harder than real glass for the LiDAR but simpler for the memory. The stall channel was not needed in E2 and was not tested separately. Doors and panels in S2 react to the first alarm, which would penalize a detector that misses the contact; B1 missed none there, so this did not affect E5. Finally, $\tau$ for visible and unseen contacts and the belief limit of 0.5 were set by hand, and flights of 0.5\,m/s from the proposal were not made.
+
+\subsection{Answers to the research questions}
+\textbf{RQ1:} C1 detects contacts down to 0.1\,m/s, the lowest speed tested, but a B1 threshold calibrated in the same way does too. The advantage comes from calibration. \textbf{RQ2:} The residual does not reduce the direction error. \textbf{RQ3:} C2 avoids the phantom walls that stopped permanent memory in three of six worlds, with 0.17 repeated collisions per flight. \textbf{RQ4:} The full system succeeded more often in changing environments and needed about 4\,s longer on static glass.
 
 %==================================================================
 \section{Conclusion and Future Work}
-\todo{all}{Three short paragraphs: what we built; main contributions with their key numbers; future work (more transient worlds, longer missions, PX4 and hardware, tuning the belief threshold).}
+We rebuilt the Air Bumper loop in ROS~2 and Gazebo and replaced two of its parts: the hand-tuned collision threshold and the permanent collision memory.
+
+Forgetting made the larger difference. With the same perfect detector, C2 reached the goal in all six worlds with changing obstacles and permanent memory in three, at a cost of about 4\,s on static glass. Calibrated thresholds found every one of 300 gentle contacts, against 249 for the published value, and the same calibration also repairs the original detector. A calibration is only as good as its conditions: four wind worlds were too few, and 14 brought the false alarms down to the target on recorded flights.
+
+The next step is to fly with the new thresholds and to test more transient worlds, since six are too few for significant results. Longer missions are needed to see when static glass is forgotten. The belief limit should be tuned, because C2 can wait for minutes in front of a door that is already open. After that, the system should move to PX4 and a real caged MAV.
 
 %==================================================================
 \section{Team Roles and Individual Contributions}
 % MANDATORY and carefully evaluated. Missing or vague text costs the whole team points.
-% List what each person actually did: components, files, experiments, report sections, slides.
-\todo{all}{Each member writes their own row from the work they really did, then all three check the table. The planned roles from the proposal are in the comments of the source.}
+Table~\ref{tab:roles} lists the work of each member, which can be traced in the git history of the project.
 
-\begin{table}[!t]
+\begin{table}[!ht]
 \caption{Individual contributions.}
 \label{tab:roles}
 \footnotesize
@@ -296,19 +344,17 @@ All results are from simulation with Gazebo's velocity controller instead of PX4
 \toprule
 Member & Tasks and components \\
 \midrule
-% Planned: simulation, PX4/ROS 2 setup, S1-S4 worlds, voxel map and planner, E5.
-Egemen Çevik & \todo{Egemen}{components, experiments, report sections, slides} \\
+Egemen Çevik & Built the ROS~2 Jazzy and Gazebo Docker environment and the simulator check script; set up the CPU Docker image that runs the original Air Bumper code; wrote the 3D voxel map with distance transform and the A* planner node that uses it; created the S3 and S4 world generators with wind, gusts and scripted approaches; added IMU noise and bias; wrote the flight data logger and extended the batch runner and analysis for E5; fixed the clearing of removed panels in the map and the 250\,Hz IMU dropouts; recorded the first 38 calibration flights; and contributed to the proposal revisions. \\
 \midrule
-% Planned: B1 detector, C1, E1-E3, E6, statistics.
 Cumali Sarı & Implemented and validated the B1 and C1 ROS~2 detectors, including the residual, impact, stall, direction and calibration logic; wired calibrated thresholds through launch and batch execution; ran the C1 checks and E1--E3/E6 replays; produced the detection metrics and thresholds; and drafted the detection methodology, experiments, results and limitations sections. \\
 \midrule
-% Planned: recovery, permanent memory, C2, E4, figures.
-Ahmet Enes Çiğdem & \todo{Ahmet}{components, experiments, report sections, slides} \\
+Ahmet Enes Çiğdem & Implemented the Air Bumper recovery and the permanent memory for B1, and C2 with its LiDAR evidence check, decay, graded costs and speed limit; built the first Gazebo demo with the caged MAV and the S1 and S2 worlds; wrote the batch runner, the metrics and the analysis scripts; designed and ran E4 including the choice of $\tau$; set up the NVIDIA Docker image and the PX4 bridge for the original Air Bumper demo; tested C1 on recorded flights and proposed fixes; fixed the test protocol, ran the final flights for E1--E6 and their evaluation, the wider calibration and the learned-score flights; made the figures, videos and slides; and drafted the remaining report sections. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 %==================================================================
+\FloatBarrier
 \begin{thebibliography}{99}
 \footnotesize
 \bibitem{airbumper} R.~Wang, Z.~Guo, Y.~Chen, X.~Wang, and B.~M. Chen, ``Air Bumper: A collision detection and reaction framework for autonomous MAV navigation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2024, pp. 15735--15741, doi: 10.1109/ICRA57147.2024.10611410.
@@ -324,6 +370,10 @@ Ahmet Enes Çiğdem & \todo{Ahmet}{components, experiments, report sections, sli
 \bibitem{haddadin} S.~Haddadin, A.~De~Luca, and A.~Albu-Schäffer, ``Robot collisions: A survey on detection, isolation, and identification,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~6, pp. 1292--1312, 2017.
 \bibitem{cio} T.~Lew, T.~Emmei, D.~D. Fan, T.~Bartlett, A.~Santamaria-Navarro, R.~Thakker, and A.-a. Agha-mohammadi, ``Contact inertial odometry: Collisions are your friends,'' in \emph{Proc. Int. Symp. Robot. Res. (ISRR)}, 2019.
 \bibitem{huang} X.~Huang, G.~Liu, and Y.~Liu, ``Collision detection and recovery control of drones using onboard inertial measurement unit,'' \emph{Drones}, vol.~9, no.~5, p. 380, 2025, doi: 10.3390/drones9050380.
+\bibitem{visagge} P.~Foster, Z.~Sun, J.~J. Park, and B.~Kuipers, ``VisAGGE: Visible angle grid for glass environments,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2013, pp. 2213--2220, doi: 10.1109/ICRA.2013.6630875.
+\bibitem{glassslam} X.~Wang and J.~J. Wang, ``Detecting glass in simultaneous localisation and mapping,'' \emph{Robotics and Autonomous Systems}, vol.~88, pp. 97--103, 2017, doi: 10.1016/j.robot.2016.11.003.
+\bibitem{persistence} D.~M. Rosen, J.~Mason, and J.~J. Leonard, ``Towards lifelong feature-based mapping in semi-static environments,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2016, pp. 1063--1070, doi: 10.1109/ICRA.2016.7487237.
+\bibitem{stvl} S.~Macenski, D.~Tsai, and M.~Feinberg, ``Spatio-temporal voxel layer: A view on robot perception for the dynamic world,'' \emph{Int. J. Adv. Robot. Syst.}, vol.~17, no.~2, 2020, doi: 10.1177/1729881420910530.
 \bibitem{vovk} V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}. New York, NY, USA: Springer, 2005.
 \bibitem{angelopoulos} A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol.~16, no.~4, pp. 494--591, 2023.
 \end{thebibliography}
