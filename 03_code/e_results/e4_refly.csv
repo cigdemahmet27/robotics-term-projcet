@@ -1,0 +1,2 @@
+group,world,detector,memory,seed,goal,time_to_goal,legs,contacts,repeat_contacts,touch_s,longest_touch_s,missed,alarms,false_alarms,blocked_s,phantom_m3s,wall_hits,crashed,max_tilt,hours,rtf
+e4_refly,S1-24,oracle,c2,1,1,16.1,29,1,0,0.22,0.22,0,1,0,0.1,0.0,0,0,13.1,0.0834,1.0

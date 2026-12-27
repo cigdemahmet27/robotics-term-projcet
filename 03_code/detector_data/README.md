@@ -22,6 +22,8 @@ cd 03_code
 
 New recordings: `batch.py ... --log-data`. **Current state and next steps of C1: [`../C1_HANDOFF.md`](../C1_HANDOFF.md).**
 
+⭐ **Results for the report: [`../EXPERIMENTS.md`](../EXPERIMENTS.md).** The thresholds there replace `c1_calibration.json`.
+
 ⚠️ `e1_e3_results.json` is measured on the calibration flights, so it is **not** a result for the report.
 
 The first recordings (`s3/`, `s4/`) were removed on 26.12.2026: they were made before the IMU fix and missed a third of the impacts. They are in the git history (`6175c59`).

@@ -1,5 +1,7 @@
 # C1: what is left to do (for Cumali and Cumali's Claude)
 
+> ✅ **Update 27.12.2026: all fixes below are in `main`, the calibration is done and E1–E6 are finished.** Results and thresholds (impact 6.90, stall 0.501): [`EXPERIMENTS.md`](EXPERIMENTS.md). The rest of this file is the history. `c1_calibration.json` and `e1_e3_results.json` are outdated; use `e_results/`.
+
 Written 26.12.2026, 22:15, against `main` at `c6a4064`. Submission closes **28.12.2026 08:00**.
 
 **Cumali:** open Claude in the repo and say: *"Read `03_code/C1_HANDOFF.md` and do it with me."*

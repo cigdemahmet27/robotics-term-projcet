@@ -1,0 +1,67 @@
+{
+  "train": {
+    "decisions": 54058,
+    "positive": 180,
+    "weights": {
+      "bias": -7.177014604335961,
+      "|a residual|": 0.4366916232789089,
+      "jerk": 0.10044603026699266,
+      "angular rate": 0.3036647278836719,
+      "horizontal |a|": 0.2887432225072757,
+      "stall share": 0.3447899965066978,
+      "commanded speed": 2.87689060346232,
+      "speed": -3.8357005899717245
+    }
+  },
+  "test_hours": 10.03125,
+  "scores": {
+    "C1 formula (impact)": {
+      "auc": 1.0,
+      "lowest_contact": 36.68951834479403,
+      "highest_collision_free": 9.032856471358075,
+      "contacts": 300,
+      "at_5": {
+        "threshold": 6.602223939694175,
+        "tpr": 1.0,
+        "false_decisions_per_h": 17.84423676012461
+      },
+      "at_20": {
+        "threshold": 6.045680952115893,
+        "tpr": 1.0,
+        "false_decisions_per_h": 74.36760124610592
+      }
+    },
+    "|a| alone (B1 score)": {
+      "auc": 1.0,
+      "lowest_contact": 8.77459460994785,
+      "highest_collision_free": 2.402973565856333,
+      "contacts": 300,
+      "at_5": {
+        "threshold": 1.927333774821469,
+        "tpr": 1.0,
+        "false_decisions_per_h": 27.214953271028037
+      },
+      "at_20": {
+        "threshold": 1.76686348108606,
+        "tpr": 1.0,
+        "false_decisions_per_h": 122.51713395638629
+      }
+    },
+    "logistic regression": {
+      "auc": 0.9999998430829584,
+      "lowest_contact": 4.081620662635464,
+      "highest_collision_free": 4.767883252111462,
+      "contacts": 300,
+      "at_5": {
+        "threshold": 3.710141108972903,
+        "tpr": 1.0,
+        "false_decisions_per_h": 4.785046728971962
+      },
+      "at_20": {
+        "threshold": 3.421991656762157,
+        "tpr": 1.0,
+        "false_decisions_per_h": 18.342679127725855
+      }
+    }
+  }
+}

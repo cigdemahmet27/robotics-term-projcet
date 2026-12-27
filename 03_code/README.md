@@ -43,7 +43,7 @@ In the video, red marks block the way and orange marks only add cost. Fading = f
 
 ## E4 experiment (permanent vs. C2) ✅ done with the stand-in simulation
 
-Protocol, results and limits: [`E4.md`](E4.md). τ_invisible = 240 s was chosen on the calibration worlds. Runs are headless and can be resumed.
+**All experiment results (E1–E6): [`EXPERIMENTS.md`](EXPERIMENTS.md).** Protocol, results and limits: [`E4.md`](E4.md). τ_invisible = 240 s was chosen on the calibration worlds. Runs are headless and can be resumed.
 
 ```bash
 ./ros.sh python3 batch.py cal --split cal --memory c2 --tau 30,60,120,240,600 --seeds 1 -j 4
