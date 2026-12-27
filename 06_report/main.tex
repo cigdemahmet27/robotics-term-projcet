@@ -171,6 +171,8 @@ We chose $\tau_{\mathrm{invisible}}$ on 10 calibration worlds with a rule fixed 
 \subsection{Detection and system experiments}
 E1 evaluates closed-loop detector behavior using the E4 flights, while E6 evaluates the contact-direction estimate. In the 90 E4 flights, all 158 recorded contacts were detected by both detectors. The E2 direction medians were $9.3^\circ$ for C1 and $9.5^\circ$ for retuned B1; in the S1/S2 closed-loop flights they were $10.2^\circ/12.4^\circ$ for C1 and $11.8^\circ/12.4^\circ$ for B1. Recovery distance was not measured, so E6 reports direction error only.
 Thresholds were set on 2.1\,h of contact-free flight in 4 calibration worlds of S3, with one decision per 0.1\,s and split conformal calibration. A target of 5 false alarms per hour was divided equally between the two channels and gave thresholds of 6.90 (impact) and 0.501 (stall). The same rule retuned B1 from 20 to 1.93\,m/s$^2$. All parameters were frozen before the test flights. E2 uses 300 flights into glass at five speeds and three angles (one world per combination, 20 repeats). E3 uses 10.0\,h of contact-free flight in 6 test worlds with wind. Both detectors were evaluated on the same recordings.
+
+After these tests we ran an additional analysis with 20 new S3 worlds (3.3\,h, contact-free) and 15 new S4 worlds (60 contacts), none of which had been flown before. We compared the frozen thresholds with thresholds from a \emph{wider calibration} that adds the 10 S3 training worlds to the 4 calibration worlds (3.5\,h in total). Its test worlds were not used for calibration, but it was planned after seeing the E3 result and was evaluated on recordings only.
 \todo{Egemen}{Draft; check it.}
 E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 test worlds of S1--S3, with 3 flights of 300\,s per world and system.
 
@@ -191,7 +193,25 @@ The results below use the frozen thresholds and the held-out recordings describe
 
 \textbf{False alarms (E3).} For a target of 5 per hour, C1 gave 8.2 per hour (95\% Poisson interval 6.5--10.1; 1.2--16.5 when resampling worlds). The retuned B1 gave 24.9 per hour, and B1 at 20\,m/s$^2$ gave none. The target was missed because the calibration did not cover the test conditions: all 82 false alarms of C1 occurred in the three worlds whose gusts were stronger than in any calibration world. Conformal calibration does not hold under such a shift.
 
-\textbf{Learned score.} We proposed a logistic regression but flew a fixed formula. Offline, a logistic regression trained on 100 flights in training worlds found the same 300 contacts. With the impact channel alone and a target of 5 per hour, it gave 4.8 false 0.1\,s decisions per hour, against 17.8 for the formula. It has not been flown.
+\textbf{Wider calibration (additional, offline).} Gust strength is not the whole explanation. With the frozen thresholds, C1 gave 19.4 false alarms per hour in the 20 new worlds, some of them in worlds with weaker gusts than the calibration, and 41 of its 65 alarms came from the stall channel. Four calibration worlds were too few. With 14 worlds the thresholds rise only to $q_I=7.05$ and $q_S=0.536$, and C1 meets the target on both test sets (Table~\ref{tab:wide}) while it still finds all 360 contacts. The interval in the new worlds reaches above the target, so this needs more worlds. The retuned B1 improves as well. It was better than C1 in the new worlds with the frozen thresholds and worse in E3, so we do not claim that C1 raises fewer false alarms than a retuned B1. The new thresholds have not been flown; E5 used the frozen ones.
+
+\begin{table}[!t]
+\caption{False alarms per hour for a target of 5, with 95\% bootstrap intervals over worlds. Wide: calibrated in 14 instead of 4 worlds.}
+\label{tab:wide}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Detector, calibration & E3 worlds (6) & New worlds (20) \\
+\midrule
+C1, frozen & 8.2 [1.2, 16.5] & 19.4 [9.3, 30.5] \\
+\textbf{C1, wide} & \textbf{4.8} [0.8, 9.6] & \textbf{4.2} [1.2, 8.1] \\
+B1 retuned, frozen & 24.9 [0.9, 55.3] & 8.7 [2.4, 16.7] \\
+B1 retuned, wide & 15.8 [0.7, 34.4] & 5.7 [1.5, 10.8] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Learned score.} We proposed a logistic regression but flew a fixed formula. Offline, a logistic regression trained on 100 flights in training worlds found the same 300 contacts. With the impact channel alone and a target of 5 per hour, it gave 4.8 false 0.1\,s decisions per hour, against 17.8 for the formula. This did not carry over to the 20 new worlds: the same count rose to 15.3 per hour. As a detector with the stall channel and the original calibration worlds, the learned score gave 23.6 false alarms per hour, against 19.4 for the formula. Flown live in the new worlds (20 flights each), the two raised a similar number of alarms (18 and 20). We therefore keep the formula. We did not test the learned score with the wider calibration.
 
 \textbf{Direction (E6).} The median direction error in E2 was 9.3$^\circ$ for C1 and 9.5$^\circ$ for the retuned B1, which makes no practical difference.
 
@@ -255,7 +275,7 @@ Forgetting also has limits. Episodes of 300\,s are short compared with $\tau=240
 With changing obstacles (S2), our system reached the goal in 18 of 18 flights and B1 with permanent memory in 8 of 18. The mean time to goal fell from 172 to 45\,s (difference $-128$\,s, 95\% interval $-222$ to $-37$). With 6 worlds this is not significant after Holm correction. E4 shows the same difference with a perfect detector, so the gain comes mostly from the memory. On static glass (S1) both systems always reached the goal, and ours needed 4.0\,s longer. In the contact-free worlds (S3) our system raised 11 false alarms in 1.5\,h and B1 none. One false alarm made the vehicle back off into a visible obstacle. No flight crashed.
 
 \subsection{Limitations}
-All results are from simulation with Gazebo's velocity controller instead of PX4. Each set has only 6 or 9 test worlds, and repeated flights in a world differ only in start position and noise. The false-alarm target holds only for wind like that in the calibration worlds. All flights had a speed limit of 1.0\,m/s. We did not run the additional experiments A1--A3 and did not measure the recovery distance.
+All results are from simulation with Gazebo's velocity controller instead of PX4. Each set has only 6 or 9 test worlds, and repeated flights in a world differ only in start position and noise. With the frozen thresholds the false-alarm target was missed. The wider calibration met it on recordings, but it was chosen after the first test and has not been flown. All flights had a speed limit of 1.0\,m/s. We did not run the additional experiments A1--A3 and did not measure the recovery distance.
 \todo{all}{Remaining limitations, including planned experiments that were not run.}
 
 %==================================================================

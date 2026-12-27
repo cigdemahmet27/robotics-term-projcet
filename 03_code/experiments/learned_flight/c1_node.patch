@@ -1,0 +1,32 @@
+diff --git a/03_code/ros2_ws/src/collision_detection/collision_detection/c1_detector.py b/03_code/ros2_ws/src/collision_detection/collision_detection/c1_detector.py
+index 1814454..fdc6426 100644
+--- a/03_code/ros2_ws/src/collision_detection/collision_detection/c1_detector.py
++++ b/03_code/ros2_ws/src/collision_detection/collision_detection/c1_detector.py
+@@ -5,6 +5,7 @@ from dataclasses import dataclass
+ from math import sqrt
+ from typing import Deque, Optional, Sequence, Tuple
+ 
++import os
+ import rclpy
+ from geometry_msgs.msg import Twist, Vector3Stamped
+ from nav_msgs.msg import Odometry
+@@ -255,6 +256,11 @@ class C1DetectorNode(Node):
+             stall_threshold=float(self.get_parameter("stall_threshold").value),
+             lockout_seconds=float(self.get_parameter("lockout_seconds").value),
+         )
++        if os.environ.get("C1_LEARNED"):
++            from collision_detection.c1_learned import LearnedC1Detector
++            detector = LearnedC1Detector(os.environ["C1_LEARNED"], lockout_seconds=float(self.get_parameter("lockout_seconds").value),
++                                         stall_threshold=float(self.get_parameter("stall_threshold").value))
++            self.get_logger().info(f"learned impact channel, threshold {detector.logit_threshold:.3f}")
+         self.detector = detector
+         self.latest_command: Optional[Vector] = None
+         self.latest_velocity_world: Optional[Vector] = None
+@@ -314,6 +320,7 @@ class C1DetectorNode(Node):
+         )
+         q = message.pose.pose.orientation
+         self.latest_orientation = (q.x, q.y, q.z, q.w)
++        self.detector.world_speed = (self.latest_velocity_world[0] ** 2 + self.latest_velocity_world[1] ** 2) ** 0.5
+ 
+     def imu_callback(self, message: Imu) -> None:
+         timestamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9

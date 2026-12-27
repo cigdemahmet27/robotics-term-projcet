@@ -8,7 +8,7 @@
 |---|---|
 | **RQ1** Does C1 find gentle contacts? | ✅ Yes: 300/300 at 0.1–1.0 m/s. B1 with the paper's 20 m/s² found 249/300, and only 11/60 at 0.1 m/s |
 | Is that because of C1's formula? | ❌ No. **B1 with a retuned threshold also found 300/300.** The gain comes from the threshold |
-| **RQ1** Does the false-alarm target hold? | ⚠️ Not in strong gusts: **8.2/h** measured for a target of 5/h. C1 is still better than the retuned B1 (24.9/h) |
+| **RQ1** Does the false-alarm target hold? | ⚠️ Not with the frozen thresholds: **8.2/h** for a target of 5/h. ✅ With a wider calibration (14 instead of 4 wind worlds, offline, done after the test): **4.8/h**, and **4.2/h** in 20 new worlds. ⚠️ C1 is not reliably better than the retuned B1 |
 | **RQ2** Is C1's direction better? | ⚠️ Practically no: 9.3° vs. 9.5° median error |
 | **RQ3** Does forgetting help? | ✅ With changing obstacles: goal in 6/6 worlds vs. 3/6. ⚠️ It costs about 4–5 s to the first goal on static glass |
 | **RQ4** Full system? | ✅ S2: goal in 18/18 flights vs. 8/18. ⚠️ S1: 4.0 s slower. ⚠️ S3: 11 false alarms vs. 0, and one of them led to a real contact |
@@ -147,11 +147,29 @@ Trained on 100 flights in training worlds, threshold from the S3 calibration fli
 | B1's score | 300/300 | 27.2 | 1.000 |
 | **Logistic regression** | 300/300 | **4.8** | 1.000 |
 
-**The learned score kept the target in the strong gusts and the fixed formula did not.** It also uses the commanded and the measured speed. It has not flown, and it is a promising next step. These numbers are higher than in E3 because a long alarm counts several times here and the whole target goes to one channel.
+**The learned score kept the target in the strong gusts and the fixed formula did not.** It also uses the commanded and the measured speed. **This did not hold in 20 new worlds (15.3/h), see the next section.** These numbers are higher than in E3 because a long alarm counts several times here and the whole target goes to one channel.
+
+### Additional: new wind worlds, wider calibration and the learned model in flight (27.12.2026)
+
+Planned after E3. Rules, code and model: [`experiments/learned_flight/`](experiments/learned_flight/). Numbers: `e_results/wide_calibration.json`, thresholds: `e_results/thresholds_wide.json`. 20 new S3 worlds (S3-20 to S3-39, 3.3 h without contact) and 15 new S4 worlds (60 contacts). "Wide" adds the 10 S3 training worlds to the 4 calibration worlds. No test world was used for calibration.
+
+| Detector (target 5/h) | False alarms/h, E3 worlds | False alarms/h, new worlds | Contacts |
+|---|---|---|---|
+| C1, frozen thresholds (6.90 / 0.501) | 8.2 [1.2, 16.5] | 19.4 [9.3, 30.5] | 360/360 |
+| ⭐ **C1, wide (7.05 / 0.536)** | **4.8** [0.8, 9.6] | **4.2** [1.2, 8.1] | 360/360 |
+| B1 retuned, frozen (1.93) | 24.9 [0.9, 55.3] | 8.7 [2.4, 16.7] | 360/360 |
+| B1 retuned, wide (1.97) | 15.8 [0.7, 34.4] | 5.7 [1.5, 10.8] | 360/360 |
+| Learned model + stall, old calibration worlds | not run | 23.6 [12.9, 35.3] | 60/60 (new only) |
+
+Intervals: 95% bootstrap over worlds.
+
+- ✅ **The wider calibration meets the target on both sets.** Most of the gain is in the stall channel (41 alarms → 1 in the new worlds).
+- ⚠️ It was chosen after seeing E3, checked on recordings only, and **not flown**. E5 used the frozen thresholds.
+- ❌ **The learned model is not better.** Live in the new worlds (20 flights each): 18 alarms, formula 20. One of the learned flights has a recorded contact. Full system with the learned model in S2: goal in 18/18 flights. The learned model was not tested with the wider calibration.
 
 ## Differences from the proposal
 
 - No PX4: Gazebo's velocity controller. All flights at v_max = 1.0 m/s; 0.5 m/s was not flown.
-- C1 flies with a fixed formula instead of the logistic regression.
+- C1 flies with a fixed formula instead of the logistic regression. The regression was flown afterwards and was not better.
 - `v_safe` = 0.3 m/s is not the lowest reliable speed (0.1 m/s), because 0.3 flew more legs without more repeated contacts.
 - The recovery distance of E6 was not measured. A1–A3 were not run.
