@@ -145,7 +145,7 @@ C1 subtracts the predicted non-contact response from the IMU acceleration,
 \[
 \mathbf{r}(t)=\mathbf{a}_{\mathrm{IMU}}(t)-\hat{\mathbf{a}}(t).
 \]
-The response model uses commanded and measured horizontal velocity; its fitted gain was zero on the calibration data, so the deployed residual is the gravity-corrected measured acceleration. The impact score is the maximum of the residual norm, jerk and angular-rate features after fixed scaling. The stall score is the missing fraction of commanded horizontal speed, sustained over 1.5\,s. Impact and stall are separate channels with thresholds calibrated independently by split conformal calibration. We retain the largest residual in the impact window for direction, $\hat{\mathbf{C}}=-\mathbf{r}/\|\mathbf{r}\|$; a stall uses the commanded horizontal direction. With a 5/h total target, the per-channel thresholds are $q_I=6.90$ and $q_S=0.501$.
+The response model uses commanded and measured horizontal velocity; its fitted gain was zero on the calibration data, so the deployed residual is the gravity-corrected measured acceleration. The impact score is the maximum of the residual norm, jerk and angular-rate features after fixed scaling. The stall score is the missing fraction of commanded horizontal speed, sustained over 1.5\,s. Impact and stall are separate channels with thresholds calibrated independently by split conformal calibration. We retain the largest residual in the impact window for direction, $\hat{\mathbf{C}}=-\mathbf{r}/\|\mathbf{r}\|$; a stall uses the commanded horizontal direction. With a 5/h total target, the thresholds used in flight are $q_I=6.90$ and $q_S=0.501$. A wider calibration, evaluated on recordings, gives $q_I=7.05$ and $q_S=0.536$ (Section~\ref{sec:exp}).
 
 \subsection{Recovery}
 After a detection the MAV moves to a recovery position, following Air Bumper~\cite{airbumper}:
@@ -175,7 +175,7 @@ The belief condition is an addition to our proposal: without it, a door hit twic
 
 \subsection{Environments and data}
 Worlds are generated procedurally with fixed seeds and split by world into 50\% training, 20\% calibration and 30\% test (S4: one third each). \textbf{S1} has 30 worlds with 1--4 static glass panes and an open passage in every wall. \textbf{S2} has 20 worlds with a transient obstacle: a glass door that opens 20--120\,s after the first hit, a panel that touches the vehicle and leaves, or a pole that hits the cage from above or below.
-\textbf{S3} has 20 windy worlds without obstacles in the flight area. The MAV flies a circuit of six waypoints with sharp turns and a full stop at every second one, with a mean wind of 1.5--3.5\,m/s, gusts with a standard deviation of 1.2--2.5\,m/s, and doubled IMU noise. Every alarm in S3 is a false alarm. \textbf{S4} has 45 worlds in which the MAV flies straight into a glass panel at 0.1, 0.2, 0.3, 0.5 or 1.0\,m/s and at an angle of $0^\circ$, $30^\circ$ or $45^\circ$, with one world per combination in each split. All rooms measure $10\times6.5\times2.4$\,m. The seed of a flight changes the start position by up to 0.15\,m, the sensor noise and the wind. Fig.~\ref{fig:worlds} shows one world of each set. In total we recorded about 1{,}100 valid flights for E1--E6, including 2.1\,h of contact-free flight for calibration and 10.0\,h for testing. A flight with missing sensor data was repeated, whatever its result.
+\textbf{S3} has 20 windy worlds without obstacles in the flight area. The MAV flies a circuit of six waypoints with sharp turns and a full stop at every second one, with a mean wind of 1.5--3.5\,m/s, gusts with a standard deviation of 1.2--2.5\,m/s, and doubled IMU noise. Every alarm in S3 is a false alarm. \textbf{S4} has 45 worlds in which the MAV flies straight into a glass panel at 0.1, 0.2, 0.3, 0.5 or 1.0\,m/s and at an angle of $0^\circ$, $30^\circ$ or $45^\circ$, with one world per combination in each split. All rooms measure $10\times6.5\times2.4$\,m. The seed of a flight changes the start position by up to 0.15\,m, the sensor noise and the wind. Fig.~\ref{fig:worlds} shows one world of each set. In total we recorded about 1{,}100 valid flights for E1--E6, including 2.1\,h of contact-free flight for calibration and 10.0\,h for testing, and 218 more for the additional analysis and the learned score. A flight with missing sensor data was repeated, whatever its result.
 
 \begin{figure*}[!t]
 \centering
@@ -208,7 +208,7 @@ For memory we report whether the goal is reached, time to goal, repeated collisi
 For detection we report true-positive rate (TPR), defined as the fraction of ground-truth contacts followed by an alarm within 1\,s, and median alarm latency. Because the stall channel intentionally requires a sustained window, we also inspect the 2\,s detection window. False alarms are alarms with no contact in the preceding 2\,s and are normalized to hours of contact-free flight. We report exact binomial intervals for TPR, exact Poisson intervals for false alarms per hour, and median direction error between the estimated and ground-truth contact directions.
 
 \subsection{Memory experiment (E4)}
-E4 compares B2 with B2 + C2 on 9 S1 and 6 S2 test worlds with 3 seeds, 90 episodes in total. Each episode lasts 300\,s, in which the vehicle flies back and forth between start and goal at up to 1.0\,m/s. The proposal planned 60\,s, which is too short to observe forgetting when doors open up to 120\,s after the first hit. Both configurations used Gazebo's multicopter velocity controller and a 2D A* planner. PX4 was not used in E4.
+E4 compares B2 with B2 + C2 on 9 S1 and 6 S2 test worlds with 3 seeds, 90 episodes in total. Each episode lasts 300\,s, in which the vehicle flies back and forth between start and goal at up to 1.0\,m/s. The proposal planned 60\,s, which is too short to observe forgetting when doors open up to 120\,s after the first hit. Both configurations used Gazebo's multicopter velocity controller and a 2D A* planner. PX4 was not used in E4. All E4 results come from the final planner and contact physics. We had run E4 once before with an earlier version, and $\tau$ was calibrated with that version and then kept.
 
 We chose $\tau_{\mathrm{invisible}}$ on 10 calibration worlds with a rule fixed before the runs: most worlds with the goal reached, then fewest repeated collisions, then the longer $\tau$ (Table~\ref{tab:tau}).
 
@@ -223,12 +223,12 @@ E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 
 \section{Results and Discussion}
 
 \subsection{Detection (RQ1) and estimation (RQ2)}
-The results below use the frozen thresholds and the held-out recordings described in Section~\ref{sec:exp}. E2 tests contact sensitivity, E3 tests the false-alarm target under stronger gusts, and E6 reports direction estimation in both isolated contacts and closed-loop flights.
+The results below use the frozen thresholds and the held-out recordings described in Section~\ref{sec:exp}, unless we name the wider calibration. E2 tests contact sensitivity, E3 tests the false-alarm target under stronger gusts, and E6 reports direction estimation in both isolated contacts and closed-loop flights.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{results.png}
-\caption{Test results. Left (E2): contacts found within 1\,s. Center (E3): false alarms of each test world against its gust strength. Right (E5): time to goal in the six worlds with changing obstacles.}
+\caption{Test results. Left (E2): contacts found within 1\,s. Center (E3): false alarms of each test world with thresholds calibrated in 4 worlds (flown) and in 14 worlds (recordings only). Right (E5): time to goal in the six worlds with changing obstacles.}
 \label{fig:results}
 \end{figure*}
 
@@ -278,7 +278,7 @@ $\tau$ [s] & Goal reached & Repeated collisions & No path [s] \\
 \end{table}
 
 \begin{table*}[!t]
-\caption{Repeated E4 with the new planner and contact physics: permanent memory against C2 on the test worlds, oracle detector. A goal that was not reached counts as 300\,s.}
+\caption{E4: permanent memory against C2 on the test worlds, oracle detector. A goal that was not reached counts as 300\,s.}
 \label{tab:e4}
 \centering\footnotesize
 \begin{tabular}{@{}llcccc@{}}
@@ -287,49 +287,57 @@ Worlds & Metric & Permanent & C2 & C2 $-$ permanent [95\% CI] & $p$ (Holm) \\
 \midrule
 S1 static (9) & Flights with goal reached & 27/27 & 26/27$^{*}$ & -- & 1.000 \\
  & Time to goal [s], as flown & 21.1 & 36.7 & $+15.7$ [$+3.8$, $+36.6$] & 0.047 \\
- & Time to goal [s], sensor failure re-flown & 21.1 & 26.2 & $+5.2$ [$+2.9$, $+7.7$] & 0.047 \\
+ & Time to goal [s], failed sensor flight repeated & 21.1 & 26.2 & $+5.2$ [$+2.9$, $+7.7$] & 0.047 \\
  & Repeated collisions & 0 & 0 & 0 & 1.000 \\
 \midrule
 S2 transient (6) & Worlds with goal reached & 3/6 & 6/6 & $+0.50$ [$+0.17$, $+0.83$] (share) & 1.000 \\
  & Time to goal [s] & 156.1 & 44.5 & $-111.6$ [$-206.7$, $-16.8$] & 1.000 \\
- & Goal blocked [s] & 195.7 & 28.5 & $-167.3$ [$-264.9$, $-64.3$] & 0.938 \\
- & Repeated contacts & 0 & 0.28 & $+0.28$ [$0$, $+0.61$] & 1.000 \\
+ & Time without a path [s] & 195.7 & 28.5 & $-167.3$ [$-264.9$, $-64.3$] & 0.938 \\
+ & Phantom volume [m$^3$s] & 15.8 & 8.4 & $-7.4$ [$-12.5$, $-2.4$] & 0.375 \\
+ & Repeated collisions & 0 & 0.28 & $+0.28$ [$0$, $+0.61$] & 1.000 \\
 \bottomrule
-\end{tabular}
-\smallskip
-\parbox{\textwidth}{\footnotesize $^{*}$ One C2 flight had no contact-sensor data for the whole flight; the table reports both the original run and the re-flown time.}
+\end{tabular}\par\smallskip
+\parbox{\textwidth}{\footnotesize $^{*}$ One C2 flight had no contact-sensor data for the whole flight; the table reports the time with this flight and with its repetition.}
 \end{table*}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.95\textwidth]{e4.png}
-\caption{E4 on the test worlds. Bars are means over worlds, lines are 95\% bootstrap intervals, dots are single worlds.}
+\includegraphics[width=0.8\textwidth]{e4.png}
+\caption{E4 on the test worlds, as flown. Bars are means over worlds, lines are 95\% bootstrap intervals, dots are single worlds.}
 \label{fig:e4}
 \end{figure*}
 
-Table~\ref{tab:e4} reports the repeated E4, while Fig.~\ref{fig:e4} shows the original E4 run. With transient obstacles, permanent memory reached the goal in 3 of 6 worlds and C2 in all 6. In the repeated static-glass run, C2 reached 26 of 27 flights because of one contact-sensor failure; after re-flying that case, it was 5.2\,s slower than permanent memory. No episode ended in a crash.
+Table~\ref{tab:e4} and Fig.~\ref{fig:e4} show the results. With transient obstacles, permanent memory reached the goal in 3 of 6 worlds and C2 in all 6. No episode ended in a crash.
 
-The repeated E4 had the same outcome in S2 (3 of 6 against 6 of 6 worlds). The original E4 had a 4.3\,s delay on static glass; the repeated run gives 5.2\,s after the sensor-failure flight is re-flown.
+On static glass, permanent memory reached the goal in all 27 flights and C2 in 26. In the remaining flight the simulated contact sensor, which is the oracle detector, sent no data, so the vehicle kept pushing against the glass. With this flight repeated, C2 also reached every goal but was 5.2\,s slower than permanent memory. Neither memory led to a repeated collision there.
 
 With only 6 transient worlds, no S2 difference is significant after Holm correction. The effects are large, but they should be confirmed with more worlds. The delay on static glass is significant.
 
-Forgetting also has limits. Episodes of 300\,s are short compared with $\tau=240$\,s, so longer missions would forget static glass and hit it again. When a door hit twice was the only passage, C2 still waited about 166\,s, the time until belief falls to 0.5. C2 also touched visible walls 6 times in 18 S2 episodes, while permanent memory never did but flew far fewer legs. We did not isolate the cause.
+Forgetting also has limits. Episodes of 300\,s are short compared with $\tau=240$\,s, so longer missions would forget static glass and hit it again. When a door hit twice was the only passage, C2 still waited about 166\,s, the time until belief falls to 0.5. C2 also touched visible walls 5 times in 18 S2 episodes, while permanent memory never did but flew far fewer legs. We did not isolate the cause.
 
 \subsection{Full system (RQ4)}
 With changing obstacles (S2), our system reached the goal in 18 of 18 flights and B1 with permanent memory in 8 of 18. The mean time to goal fell from 172 to 45\,s (difference $-128$\,s, 95\% interval $-222$ to $-37$). With 6 worlds this is not significant after Holm correction. E4 shows the same difference with a perfect detector, so the gain comes mostly from the memory. On static glass (S1) both systems always reached the goal, and ours needed 4.0\,s longer. In the contact-free worlds (S3) our system raised 11 false alarms in 1.5\,h and B1 none. One false alarm made the vehicle back off into a visible obstacle. No flight crashed.
 
 \subsection{Limitations}
 All results are from simulation with Gazebo's velocity controller instead of PX4. Each set has only 6 or 9 test worlds, and repeated flights in a world differ only in start position and noise. With the frozen thresholds the false-alarm target was missed. The wider calibration met it on recordings, but it was chosen after the first test and has not been flown. All flights had a speed limit of 1.0\,m/s. We did not run the additional experiments A1--A3 and did not measure the recovery distance.
-The odometry has no drift, the flight height is constant, and glass returns no beams at all, which is harder than real glass for the LiDAR but simpler for the memory. The stall channel was not needed in E2 and was not tested separately. Doors and panels in S2 react to the first alarm, which would penalize a detector that misses the contact; B1 missed none there, so this did not affect E5. Finally, $\tau$ for visible and unseen contacts and the belief limit of 0.5 were set by hand, and flights of 0.5\,m/s from the proposal were not made.
+The odometry has no drift, the flight height is constant, and glass returns no beams at all, which is harder than real glass for the LiDAR but simpler for the memory. The stall channel was not needed in E2 and was not tested separately. Doors and panels in S2 react to the first alarm, which would penalize a detector that misses the contact; B1 detected the first contact in every S2 flight and missed one later contact, so this did not affect E5. Finally, $\tau$ for visible and unseen contacts and the belief limit of 0.5 were set by hand, and flights of 0.5\,m/s from the proposal were not made.
 
 \subsection{Answers to the research questions}
-\textbf{RQ1:} C1 detects contacts down to 0.1\,m/s, the lowest speed tested, but a B1 threshold calibrated in the same way does too. The advantage comes from calibration. \textbf{RQ2:} The residual does not reduce the direction error. \textbf{RQ3:} C2 avoids the phantom walls that stopped permanent memory in three of six worlds, with 0.17 repeated collisions per flight. \textbf{RQ4:} The full system succeeded more often in changing environments and needed about 4\,s longer on static glass.
+\textbf{RQ1:} C1 detects contacts down to 0.1\,m/s, the lowest speed tested, but a B1 threshold calibrated in the same way does too. The advantage comes from calibration. The false-alarm target was met only with the wider calibration. \textbf{RQ2:} The residual does not reduce the direction error. \textbf{RQ3:} C2 avoids the phantom walls that stopped permanent memory in three of six worlds, with 0.28 repeated collisions per flight. \textbf{RQ4:} The full system succeeded more often in changing environments and needed about 4\,s longer on static glass.
+
+\subsection{Implications}
+For a vehicle like ours, the choice of threshold matters more than the choice of detector: a value tuned for one vehicle does not transfer to another, but it can be replaced by a short calibration on contact-free flights. That calibration must cover the wind expected in operation, and it should be spread over many environments instead of many flights in a few. For the memory, a contact should not be treated as a permanent wall. Whether LiDAR could see the obstacle is a cheap cue for how long to trust a mark. The two parts also depend on each other: false alarms leave marks where nothing is, and a memory that forgets limits this damage, although it does not prevent the unnecessary recovery motion.
 
 %==================================================================
 \section{Conclusion and Future Work}
-We rebuilt the Air Bumper loop in ROS~2 and Gazebo and replaced two of its parts: the hand-tuned collision threshold and the permanent collision memory.
+We rebuilt the Air Bumper loop in ROS~2 and Gazebo and replaced two of its parts. Our main contributions are:
+\begin{itemize}
+\item \textbf{C1:} collision detection with thresholds calibrated on contact-free flight, and a second channel for a vehicle that is stuck;
+\item \textbf{C2:} a collision memory whose decay depends on what LiDAR saw at the contact, with graded costs and a speed limit near uncertain marks;
+\item an evaluation in simulated worlds with static, transient and no obstacles, with parameters frozen before the tests, including the cases in which our method does not help.
+\end{itemize}
 
-Forgetting made the larger difference. With the same perfect detector, C2 reached the goal in all six worlds with changing obstacles and permanent memory in three, at a cost of about 4\,s on static glass. Calibrated thresholds found every one of 300 gentle contacts, against 249 for the published value, and the same calibration also repairs the original detector. A calibration is only as good as its conditions: four wind worlds were too few, and 14 brought the false alarms down to the target on recorded flights.
+Forgetting made the larger difference. With the same perfect detector, C2 reached the goal in all six worlds with changing obstacles and permanent memory in three, at a cost of about 5\,s on static glass. Calibrated thresholds found every one of 300 gentle contacts, against 249 for the published value, and the same calibration also repairs the original detector. A calibration is only as good as its conditions: four wind worlds were too few, and 14 brought the false alarms down to the target on recorded flights.
 
 The next step is to fly with the new thresholds and to test more transient worlds, since six are too few for significant results. Longer missions are needed to see when static glass is forgotten. The belief limit should be tuned, because C2 can wait for minutes in front of a door that is already open. After that, the system should move to PX4 and a real caged MAV.
 

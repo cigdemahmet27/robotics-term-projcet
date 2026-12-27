@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""e_results/results.png: E2, E3 and E5 in one figure (from the files in e_results/)."""
+"""e_results/results.png (E2, E3, E5) and e_results/e4.png (memory), from the files in e_results/."""
 import csv
 import json
 import os
@@ -28,19 +28,22 @@ a.set(xticks=range(5), xticklabels=speeds, xlabel="impact speed (m/s)", ylabel="
 a.set_title("E2: gentle contacts (60 per speed)", pad=30)
 a.legend(frameon=False, fontsize=8, ncol=3, loc="lower left", bbox_to_anchor=(-.03, .99), handlelength=1, columnspacing=1)
 
-R = json.load(open(D + "e3.json"))
+R, wide = json.load(open(D + "e3.json")), json.load(open(D + "wide_calibration.json"))["e3_worlds_wide_calibration"]
 gust = {"S3-14": 1.59, "S3-15": 2.27, "S3-16": 2.32, "S3-17": 1.50, "S3-18": 2.40, "S3-19": 1.88}
-for n, col, m, lab in (("C1@5", BLUE, "o", "C1"), ("B1@5", AQUA, "s", "B1, retuned")):
-    W = sorted(gust, key=gust.get)
-    y = [sum(r["det"][n]["false_impact"] + r["det"][n]["false_stall"] for r in R if r["world"] == w) / sum(r["hours"] for r in R if r["world"] == w) for w in W]
-    b.plot([gust[w] + (-.018 if n == "C1@5" else .018) for w in W], y, m, color=col, ms=8, mec="white", mew=1.5, label=lab, zorder=3, clip_on=False)
-b.axhline(5, color=INK2, lw=1, ls="--")
-b.text(1.45, 7, "target 5/h", color=INK2, fontsize=8)
-b.axvspan(1.31, 2.23, color="#efefef", zorder=0, lw=0)
-b.text(1.34, 88, "gusts seen in\ncalibration", color=INK2, fontsize=8, va="top")
-b.set(xlabel="gust strength of the test world (std, m/s)", ylabel="false alarms per hour", xlim=(1.31, 2.5), ylim=(0, 95))
-b.set_title("E3: false alarms, 10 h without contact", pad=30)
-b.legend(frameon=False, fontsize=8, ncol=2, loc="lower left", bbox_to_anchor=(-.03, .99), handletextpad=.3)
+W = sorted(gust, key=gust.get)
+hours = {w: sum(r["hours"] for r in R if r["world"] == w) for w in W}
+frozen = {w: sum(r["det"]["C1@5"]["false_impact"] + r["det"]["C1@5"]["false_stall"] for r in R if r["world"] == w) for w in W}
+b.plot([gust[w] + .022 for w in W], [wide["B1@5"]["per_world"][w] / hours[w] for w in W], "s", color=AQUA, ms=8, mec="white", mew=1.5, label="B1 retuned (14)", zorder=3, clip_on=False)
+b.plot([gust[w] - .022 for w in W], [frozen[w] / hours[w] for w in W], "o", color="white", ms=7, mec=BLUE, mew=1.5, label="C1 (4)", zorder=4, clip_on=False)
+b.plot([gust[w] for w in W], [wide["C1@5"]["per_world"][w] / hours[w] for w in W], "o", color=BLUE, ms=8, mec="white", mew=1.5, label="C1 (14)", zorder=5, clip_on=False)
+b.axhline(5, color=INK2, lw=1, ls="--", zorder=1)
+b.text(1.42, 6.2, "target 5/h", color=INK2, fontsize=8)
+b.axvline(2.23, color="#bbbbbb", lw=1, zorder=0)
+b.text(2.21, 58, "strongest gusts in the\n4 calibration worlds", color=INK2, fontsize=8, va="top", ha="right")
+b.set(xlabel="gust strength of the test world (std, m/s)", ylabel="false alarms per hour", xlim=(1.4, 2.5), ylim=(0, 60))
+b.set_title("E3: false alarms (number of calibration worlds)", pad=30)
+h, l = b.get_legend_handles_labels()
+b.legend([h[k] for k in (1, 2, 0)], [l[k] for k in (1, 2, 0)], frameon=False, fontsize=8, ncol=3, loc="lower left", bbox_to_anchor=(-.05, .99), handletextpad=.1, columnspacing=.8)
 
 rows = [r for r in csv.DictReader(open(D + "e5.csv")) if r["world"][:2] == "S2"]
 W = sorted({r["world"] for r in rows}, reverse=True)
@@ -53,3 +56,21 @@ c.set(yticks=range(len(W)), yticklabels=W, xlabel="time to goal (s), mean of 3; 
 c.set_title("E5: doors and other changing obstacles", pad=30)
 c.legend(frameon=False, fontsize=8, ncol=2, loc="lower left", bbox_to_anchor=(-.03, .99), handletextpad=.3)
 fig.savefig(D + "results.png", dpi=200, bbox_inches="tight")
+
+rows, rng = list(csv.DictReader(open(D + "e4.csv"))), np.random.default_rng(0)
+fig, axes = plt.subplots(1, 4, figsize=(12.5, 3.1), gridspec_kw=dict(wspace=.28))
+for ax, (k, title) in zip(axes, (("goal", "Goal reached (share of flights)"), ("blocked_s", "Time without a path (s)"),
+                                 ("phantom_m3s", "Phantom volume (m³·s)"), ("repeat_contacts", "Repeated collisions per flight"))):
+    for i, st in enumerate(("S1", "S2")):
+        W = sorted({r["world"] for r in rows if r["world"][:2] == st})
+        for j, (m, col, lab) in enumerate((("permanent", ORANGE, "Permanent memory (B2)"), ("c2", BLUE, "C2 (B2 + C2)"))):
+            v = np.array([np.mean([float(r[k]) for r in rows if r["world"] == w and r["memory"] == m]) for w in W])
+            x, ci = i + (j - .5) * .38, np.percentile(v[rng.integers(0, len(v), (10000, len(v)))].mean(1), [2.5, 97.5])
+            ax.bar(x, v.mean(), .34, color=col, alpha=.8, label=lab if i == 0 else None)
+            ax.plot([x, x], ci, color=INK, lw=1.2)
+            ax.scatter(x + np.linspace(-.1, .1, len(v)), v, s=10, color=INK, alpha=.5, zorder=3, lw=0, clip_on=False)
+    ax.set(xticks=(0, 1), xticklabels=("S1 static glass", "S2 transient"))
+    ax.set_ylim(bottom=0)
+    ax.set_title(title)
+fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(.5, -.09))
+fig.savefig(D + "e4.png", dpi=200, bbox_inches="tight")
