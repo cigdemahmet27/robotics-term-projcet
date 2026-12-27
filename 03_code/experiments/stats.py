@@ -10,7 +10,7 @@ import csv
 import json
 import sys
 from itertools import product
-from math import comb, exp
+from math import comb, exp, lgamma, log
 
 import numpy as np
 
@@ -30,12 +30,8 @@ def binom_ci(k, n, a=0.05):
 
 
 def poisson_ci(k, a=0.05):
-    def cdf(m, n):
-        t = s = exp(-m)
-        for i in range(1, n + 1):
-            t *= m / i
-            s += t
-        return s
+    def cdf(m, n):          # terms in logs: exp(-m) alone underflows for large counts
+        return sum(exp(i * log(m) - m - lgamma(i + 1)) for i in range(n + 1)) if m > 0 else 1.0
     hi = solve(lambda m: a / 2 - cdf(m, k), 0, 10 * k + 50)
     return (0.0 if k == 0 else solve(lambda m: 1 - cdf(m, k - 1) - a / 2, 0, 10 * k + 50)), hi
 
@@ -134,13 +130,17 @@ def contacts(path):
 def falsealarms(path):
     R = json.load(open(path))
     H = sum(r["hours"] for r in R)
-    print(f"{len(R)} flights, {H:.2f} h, true contacts {sum(r['contacts'] for r in R)}\n\n| Detector | target /h | alarms | measured /h [95% CI] | impact | stall | per world |\n|---|---|---|---|---|---|---|")
+    print(f"{len(R)} flights, {H:.2f} h, true contacts {sum(r['contacts'] for r in R)}\n\n| Detector | target /h | alarms | measured /h [95% CI] | 95% CI over worlds | impact | stall | per world |\n|---|---|---|---|---|---|---|---|")
+    rng = np.random.default_rng(0)
     W = sorted({r["world"] for r in R})
     for n in NAMES:
         i, s = (sum(r["det"][n][k] for r in R) for k in ("false_impact", "false_stall"))
         lo, hi = poisson_ci(i + s)
         pw = [sum(r["det"][n]["false_impact"] + r["det"][n]["false_stall"] for r in R if r["world"] == w) for w in W]
-        print(f"| {n} | {n.split('@')[1] if n[-1].isdigit() else '-'} | {i + s} | {(i + s) / H:.2f} [{lo / H:.2f}, {hi / H:.2f}] | {i} | {s} | {', '.join(map(str, pw))} |")
+        hw = np.array([sum(r["hours"] for r in R if r["world"] == w) for w in W])
+        idx = rng.integers(0, len(W), (10000, len(W)))
+        b = np.percentile(np.array(pw)[idx].sum(1) / hw[idx].sum(1), [2.5, 97.5])
+        print(f"| {n} | {n.split('@')[1] if n[-1].isdigit() else '-'} | {i + s} | {(i + s) / H:.2f} [{lo / H:.2f}, {hi / H:.2f}] | [{b[0]:.1f}, {b[1]:.1f}] | {i} | {s} | {', '.join(map(str, pw))} |")
     print("\nWorlds:", ", ".join(W))
 
 
