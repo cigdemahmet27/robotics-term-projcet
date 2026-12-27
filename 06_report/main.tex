@@ -11,6 +11,8 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
+\usepackage{dblfloatfix}
+\usepackage{placeins}
 \graphicspath{{figures/}}
 
 \newif\iftodos
@@ -65,7 +67,7 @@ Our project has two parts:
 
 \textbf{Collision detection and calibration.} Model-based residuals are a standard tool for detecting collisions on manipulators~\cite{haddadin}. Conformal prediction~\cite{vovk,angelopoulos} sets thresholds with finite-sample guarantees under exchangeability.
 
-\todo{Cumali}{Add 2--4 papers on IMU-based or proprioceptive collision detection for MAVs.}
+\textbf{Proprioceptive collision detection.} IMU-based residuals are a standard way to detect unexpected contact in robots~\cite{haddadin}. For aerial vehicles, Contact Inertial Odometry uses estimated contact forces from onboard inertial sensing to detect collisions and turn them into velocity updates for autonomous navigation~\cite{cio}. Air Bumper applies IMU-based detection and direction estimation to a collision-resilient MAV, using fixed acceleration thresholds~\cite{airbumper,airbumpercode}. Huang \emph{et al.} compare predicted and measured drone responses with adaptive IMU thresholds and add recovery control~\cite{huang}. Tactile flight provides a complementary contact modality for tiny drones~\cite{whisker}. Our contribution keeps the proprioceptive setting but calibrates the decision threshold and adds a commanded-motion stall channel.
 \todo{Ahmet}{Add 2--4 papers on glass detection, dynamic maps or map decay. End with the gap: what none of them does.}
 
 %==================================================================
@@ -73,7 +75,13 @@ Our project has two parts:
 
 An MAV with position $\mathbf{p}(t)\in\mathbb{R}^3$ and cage radius $l$ must fly from a start to a goal $\mathbf{g}$ in a space with obstacles $\mathcal{O}(t)$. The LiDAR observes only a subset $\mathcal{O}_v(t)\subseteq\mathcal{O}(t)$. The remaining obstacles are known only through contact, and $\mathcal{O}(t)$ can change over time.
 
-\textbf{Detection.} From IMU measurements $\mathbf{a}(t)$ and the commanded setpoints, decide at each step whether a contact is occurring and estimate the unit direction $\hat{\mathbf{C}}$ to it. The goal is to maximize the true-positive rate subject to a chosen limit on false alarms per hour. \todo{Cumali}{State this formally with the notation of the C1 section.}
+\textbf{Detection.} From IMU measurements $\mathbf{a}(t)$ and commanded and measured velocities, decide at each step whether a contact is occurring and estimate the unit direction $\hat{\mathbf{C}}$ to it. C1 forms the residual $\mathbf{r}(t)$ and two scores, an impact score $s_I$ evaluated over 0.1\,s windows and a sustained stall score $s_S$ evaluated over 1.5\,s windows. The detector chooses thresholds $(q_I,q_S)$ from contact-free calibration data and raises an alarm when $s_I\ge q_I$ or $s_S\ge q_S$. The objective is
+\[
+\max_{q_I,q_S}\operatorname{TPR}(q_I,q_S)
+\quad\text{subject to}\quad
+\operatorname{FAH}(q_I,q_S)\le\alpha ,
+\]
+where $\alpha$ is the prescribed false-alarm rate per hour. The direction estimate is the normalized negative residual for an impact and the commanded direction for a stall.
 
 \textbf{Memory.} Given contacts $\{(\mathbf{c}_k,\hat{\mathbf{C}}_k,t_k)\}$ and LiDAR scans, maintain marks that change the planner's costs so that the goal stays reachable whenever a free path exists, with few repeated collisions with obstacles that are still present. A mark is a \emph{phantom} when no obstacle remains at its position.
 
@@ -94,10 +102,14 @@ The system is a set of ROS~2~\cite{ros2} nodes in Gazebo~\cite{gazebo}. Glass ha
 \todo{Egemen}{Final vehicle, controller (PX4~\cite{px4} or the Gazebo controller), sensors with rates and noise, voxel map with EDT~\cite{edt}, and planner. Describe only what was actually used. Add a node diagram.}
 
 \subsection{Baseline detection (B1)}
-\todo{Cumali}{Air Bumper detector as reimplemented: per-axis threshold $a^*$, window $N$, re-tuned threshold.}
+We reimplemented the Air Bumper baseline as a per-axis corrected-acceleration detector. After subtracting gravity, B1 triggers when any axis exceeds $a^*$, retains the next $N=10$ samples, and reports the strongest sample in that window. The paper threshold is $a^*=20$\,m/s$^2$; conformal calibration on the same contact-free data gives a vehicle-specific retuned value of $1.93$\,m/s$^2$ for a 5/h target. The retuned value is reported offline only; E5 uses the published threshold.
 
 \subsection{C1: calibrated collision detection}
-\todo{Cumali}{Residual $\mathbf{r}=\mathbf{a}_{\mathrm{IMU}}-\hat{\mathbf{a}}$ and response model; impact and stall channels with features; conformal threshold and the false-alarm bound; residual-based direction.}
+C1 subtracts the predicted non-contact response from the IMU acceleration,
+\[
+\mathbf{r}(t)=\mathbf{a}_{\mathrm{IMU}}(t)-\hat{\mathbf{a}}(t).
+\]
+The response model uses commanded and measured horizontal velocity; its fitted gain was zero on the calibration data, so the deployed residual is the gravity-corrected measured acceleration. The impact score is the maximum of the residual norm, jerk and angular-rate features after fixed scaling. The stall score is the missing fraction of commanded horizontal speed, sustained over 1.5\,s. Impact and stall are separate channels with thresholds calibrated independently by split conformal calibration. We retain the largest residual in the impact window for direction, $\hat{\mathbf{C}}=-\mathbf{r}/\|\mathbf{r}\|$; a stall uses the commanded horizontal direction. With a 5/h total target, the per-channel thresholds are $q_I=6.90$ and $q_S=0.501$.
 
 \subsection{Recovery}
 After a detection the MAV moves to a recovery position, following Air Bumper~\cite{airbumper}:
@@ -131,7 +143,7 @@ Worlds are generated procedurally with fixed seeds and split by world into 50\% 
 
 \subsection{Baselines and configurations}
 Table~\ref{tab:configs} lists the configurations.
-\begin{table}[t]
+\begin{table}[!t]
 \caption{Configurations. \todo{all}{Keep only those that were run.}}
 \label{tab:configs}
 \centering\footnotesize
@@ -149,7 +161,7 @@ Ours & C1 & C2 \\
 
 \subsection{Metrics and statistics}
 For memory we report whether the goal is reached, time to goal, repeated collisions (within 0.5\,m of an earlier one), time without a path, and phantom volume (volume of marks with no real obstacle, integrated over time). The world is the unit of analysis. We give 95\% bootstrap intervals over worlds, exact McNemar and Wilcoxon signed-rank tests, and Holm correction.
-\todo{Cumali}{Detection metrics: TPR, false alarms per hour, latency, direction error, and their intervals.}
+For detection we report true-positive rate (TPR), defined as the fraction of ground-truth contacts followed by an alarm within 1\,s, and median alarm latency. Because the stall channel intentionally requires a sustained window, we also inspect the 2\,s detection window. False alarms are alarms with no contact in the preceding 2\,s and are normalized to hours of contact-free flight. We report exact binomial intervals for TPR, exact Poisson intervals for false alarms per hour, and median direction error between the estimated and ground-truth contact directions.
 
 \subsection{Memory experiment (E4)}
 E4 compares B2 with B2 + C2 on 9 S1 and 6 S2 test worlds with 3 seeds, 90 episodes in total. Each episode lasts 300\,s, in which the vehicle flies back and forth between start and goal at up to 1.0\,m/s. The proposal planned 60\,s, which is too short to observe forgetting when doors open up to 120\,s after the first hit. Both configurations used Gazebo's multicopter velocity controller and a 2D A* planner. PX4 was not used in E4.
@@ -157,7 +169,7 @@ E4 compares B2 with B2 + C2 on 9 S1 and 6 S2 test worlds with 3 seeds, 90 episod
 We chose $\tau_{\mathrm{invisible}}$ on 10 calibration worlds with a rule fixed before the runs: most worlds with the goal reached, then fewest repeated collisions, then the longer $\tau$ (Table~\ref{tab:tau}).
 
 \subsection{Detection and system experiments}
-\todo{Cumali}{Draft from the runs of 27 Dec; check it and add E1 and E6 if space allows.}
+E1 evaluates closed-loop detector behavior using the E4 flights, while E6 evaluates the contact-direction estimate. In the 90 E4 flights, all 158 recorded contacts were detected by both detectors. The E2 direction medians were $9.3^\circ$ for C1 and $9.5^\circ$ for retuned B1; in the S1/S2 closed-loop flights they were $10.2^\circ/12.4^\circ$ for C1 and $11.8^\circ/12.4^\circ$ for B1. Recovery distance was not measured, so E6 reports direction error only.
 Thresholds were set on 2.1\,h of contact-free flight in 4 calibration worlds of S3, with one decision per 0.1\,s and split conformal calibration. A target of 5 false alarms per hour was divided equally between the two channels and gave thresholds of 6.90 (impact) and 0.501 (stall). The same rule retuned B1 from 20 to 1.93\,m/s$^2$. All parameters were frozen before the test flights. E2 uses 300 flights into glass at five speeds and three angles (one world per combination, 20 repeats). E3 uses 10.0\,h of contact-free flight in 6 test worlds with wind. Both detectors were evaluated on the same recordings.
 \todo{Egemen}{Draft; check it.}
 E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 test worlds of S1--S3, with 3 flights of 300\,s per world and system.
@@ -166,9 +178,9 @@ E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 
 \section{Results and Discussion}
 
 \subsection{Detection (RQ1) and estimation (RQ2)}
-\todo{Cumali}{Draft; check it against \texttt{03\_code/EXPERIMENTS.md}.}
+The results below use the frozen thresholds and the held-out recordings described in Section~\ref{sec:exp}. E2 tests contact sensitivity, E3 tests the false-alarm target under stronger gusts, and E6 reports direction estimation in both isolated contacts and closed-loop flights.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{results.png}
 \caption{Test results. Left (E2): contacts found within 1\,s. Center (E3): false alarms of each test world against its gust strength. Right (E5): time to goal in the six worlds with changing obstacles.}
@@ -185,7 +197,7 @@ E5 compares B1 (20\,m/s$^2$) with permanent memory against C1 with C2 on all 21 
 
 \subsection{Memory (RQ3)}
 
-\begin{table}[t]
+\begin{table}[!t]
 \caption{Calibration of $\tau_{\mathrm{invisible}}$: 10 worlds, one 300\,s episode each.}
 \label{tab:tau}
 \centering\footnotesize
@@ -202,7 +214,7 @@ $\tau$ [s] & Goal reached & Repeated collisions & No path [s] \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \caption{E4: permanent memory against C2 on the test worlds, oracle detector. A goal that was not reached counts as 300\,s.}
 \label{tab:e4}
 \centering\footnotesize
@@ -223,7 +235,7 @@ S2 transient (6) & Worlds with goal reached & 3/6 & 6/6 & $+0.50$ [$+0.17$, $+0.
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.95\textwidth]{e4.png}
 \caption{E4 on the test worlds. Bars are means over worlds, lines are 95\% bootstrap intervals, dots are single worlds.}
@@ -256,7 +268,7 @@ All results are from simulation with Gazebo's velocity controller instead of PX4
 % List what each person actually did: components, files, experiments, report sections, slides.
 \todo{all}{Each member writes their own row from the work they really did, then all three check the table. The planned roles from the proposal are in the comments of the source.}
 
-\begin{table}[h]
+\begin{table}[!t]
 \caption{Individual contributions.}
 \label{tab:roles}
 \footnotesize
@@ -268,7 +280,7 @@ Member & Tasks and components \\
 Egemen Çevik & \todo{Egemen}{components, experiments, report sections, slides} \\
 \midrule
 % Planned: B1 detector, C1, E1-E3, E6, statistics.
-Cumali Sarı & \todo{Cumali}{components, experiments, report sections, slides} \\
+Cumali Sarı & Implemented and validated the B1 and C1 ROS~2 detectors, including the residual, impact, stall, direction and calibration logic; wired calibrated thresholds through launch and batch execution; ran the C1 checks and E1--E3/E6 replays; produced the detection metrics and thresholds; and drafted the detection methodology, experiments, results and limitations sections. \\
 \midrule
 % Planned: recovery, permanent memory, C2, E4, figures.
 Ahmet Enes Çiğdem & \todo{Ahmet}{components, experiments, report sections, slides} \\
@@ -290,6 +302,8 @@ Ahmet Enes Çiğdem & \todo{Ahmet}{components, experiments, report sections, sli
 \bibitem{gazebo} N.~Koenig and A.~Howard, ``Design and use paradigms for Gazebo, an open-source multi-robot simulator,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2004, pp. 2149--2154.
 \bibitem{edt} P.~F. Felzenszwalb and D.~P. Huttenlocher, ``Distance transforms of sampled functions,'' \emph{Theory of Computing}, vol.~8, pp. 415--428, 2012.
 \bibitem{haddadin} S.~Haddadin, A.~De~Luca, and A.~Albu-Schäffer, ``Robot collisions: A survey on detection, isolation, and identification,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~6, pp. 1292--1312, 2017.
+\bibitem{cio} T.~Lew, T.~Emmei, D.~D. Fan, T.~Bartlett, A.~Santamaria-Navarro, R.~Thakker, and A.-a. Agha-mohammadi, ``Contact inertial odometry: Collisions are your friends,'' in \emph{Proc. Int. Symp. Robot. Res. (ISRR)}, 2019.
+\bibitem{huang} X.~Huang, G.~Liu, and Y.~Liu, ``Collision detection and recovery control of drones using onboard inertial measurement unit,'' \emph{Drones}, vol.~9, no.~5, p. 380, 2025, doi: 10.3390/drones9050380.
 \bibitem{vovk} V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}. New York, NY, USA: Springer, 2005.
 \bibitem{angelopoulos} A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol.~16, no.~4, pp. 494--591, 2023.
 \end{thebibliography}
